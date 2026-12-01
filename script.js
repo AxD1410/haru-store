@@ -79,14 +79,15 @@ function renderizarProductos(lista) {
   }
 
   lista.forEach((producto) => {
+    const idSeguro = typeof producto.id === "string" ? `'${producto.id}'` : producto.id;
     cuadricula.innerHTML += `
       <article class="tarjeta-producto">
-        <img src="${producto.imagen}" alt="${producto.nombre}" class="tarjeta-producto__imagen" onclick="abrirModalProducto(${producto.id})">
-        <h3 class="tarjeta-producto__nombre" onclick="abrirModalProducto(${producto.id})">${producto.nombre}</h3>
+        <img src="${producto.imagen}" alt="${producto.nombre}" class="tarjeta-producto__imagen" onclick="abrirModalProducto(${idSeguro})">
+        <h3 class="tarjeta-producto__nombre" onclick="abrirModalProducto(${idSeguro})">${producto.nombre}</h3>
         <p class="tarjeta-producto__descripcion">${producto.descripcion}</p>
         <div class="tarjeta-producto__pie">
-          <span class="tarjeta-producto__precio">$${producto.precio.toFixed(2)}</span>
-          <button type="button" class="boton" onclick="agregarAlCarrito(${producto.id})">+ Agregar</button>
+          <span class="tarjeta-producto__precio">$${Number(producto.precio).toFixed(2)}</span>
+          <button type="button" class="boton" onclick="agregarAlCarrito(${idSeguro})">+ Agregar</button>
         </div>
       </article>
     `;
@@ -118,10 +119,12 @@ function filtrarProductos() {
 
 function abrirModalProducto(id) {
   productoSeleccionado = productos.find((p) => p.id === id);
+  if (!productoSeleccionado) return;
+
   document.getElementById("tituloModal").textContent = productoSeleccionado.nombre;
   document.getElementById("imagenModal").src = productoSeleccionado.imagen;
   document.getElementById("descripcionModal").textContent = productoSeleccionado.descripcion;
-  document.getElementById("precioModal").textContent = `$${productoSeleccionado.precio.toFixed(2)}`;
+  document.getElementById("precioModal").textContent = `$${Number(productoSeleccionado.precio).toFixed(2)}`;
   document.getElementById("modalProducto").classList.add("ventana--activa");
 }
 
@@ -138,6 +141,8 @@ function agregarDesdeModal() {
 
 function agregarAlCarrito(id) {
   const producto = productos.find((p) => p.id === id);
+  if (!producto) return;
+
   const elemento = carrito.find((i) => i.id === id);
 
   if (elemento) {
@@ -165,7 +170,7 @@ function actualizarInterfazCarrito() {
   let cantidadTotal = 0;
 
   carrito.forEach((elemento, indice) => {
-    const subtotal = elemento.precio * elemento.cantidad;
+    const subtotal = Number(elemento.precio) * elemento.cantidad;
     total += subtotal;
     cantidadTotal += elemento.cantidad;
 
@@ -198,7 +203,7 @@ function enviarPedidoWhatsApp() {
   let mensaje = "¡Hola Haru Store! 🌸 Quiero pedir:\n\n";
 
   carrito.forEach((elemento, i) => {
-    const subtotal = elemento.precio * elemento.cantidad;
+    const subtotal = Number(elemento.precio) * elemento.cantidad;
     total += subtotal;
     mensaje += `${i + 1}. ${elemento.nombre} (x${elemento.cantidad}) - $${subtotal.toFixed(2)}\n`;
   });
@@ -221,14 +226,44 @@ function cerrarModalAdmin() {
   document.getElementById("modalAdmin").classList.remove("ventana--activa");
 }
 
-function iniciarSesionAdmin() {
-  document.getElementById("formularioAdmin").style.display = "none";
-  document.getElementById("panelAdmin").style.display = "block";
+// Fallbacks en caso de que Firebase aún no haya cargado o no esté configurado
+if (typeof window.iniciarSesionAdmin !== "function") {
+  window.iniciarSesionAdmin = function () {
+    document.getElementById("formularioAdmin").style.display = "none";
+    document.getElementById("panelAdmin").style.display = "block";
+  };
 }
 
-function cerrarSesionAdmin() {
-  document.getElementById("formularioAdmin").style.display = "block";
-  document.getElementById("panelAdmin").style.display = "none";
+if (typeof window.cerrarSesionAdmin !== "function") {
+  window.cerrarSesionAdmin = function () {
+    document.getElementById("formularioAdmin").style.display = "block";
+    document.getElementById("panelAdmin").style.display = "none";
+  };
+}
+
+if (typeof window.agregarProductoFirebase !== "function") {
+  window.agregarProductoFirebase = function () {
+    const nombre = document.getElementById("prodNombre")?.value.trim();
+    const precio = parseFloat(document.getElementById("prodPrecio")?.value);
+    const categoria = document.getElementById("prodCategoria")?.value || "videojuegos";
+    const imagen = document.getElementById("prodImagen")?.value.trim();
+    const descripcion = document.getElementById("prodDescripcion")?.value.trim();
+
+    if (!nombre || isNaN(precio) || !imagen || !descripcion) {
+      alert("Completa todos los campos del producto.");
+      return;
+    }
+
+    const nuevoId = productos.length > 0 ? Math.max(...productos.map((p) => Number(p.id) || 0)) + 1 : 1;
+    productos.push({ id: nuevoId, nombre, precio, categoria, imagen, descripcion });
+    filtrarProductos();
+
+    document.getElementById("prodNombre").value = "";
+    document.getElementById("prodPrecio").value = "";
+    document.getElementById("prodImagen").value = "";
+    document.getElementById("prodDescripcion").value = "";
+    alert("Producto agregado en esta sesión.");
+  };
 }
 
 renderizarProductos(productos);
