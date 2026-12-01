@@ -221,13 +221,120 @@
 
       <div id="panelAdmin" class="panel-admin" style="display: none;">
         <p class="ventana__descripcion">✅ Sesión iniciada correctamente.</p>
-        <button type="button" class="boton boton--ancho-completo" onclick="cerrarSesionAdmin()">Cerrar Sesión</button>
+
+        <h3 class="bloque-lateral__titulo">Agregar producto</h3>
+        <input type="text" id="prodNombre" placeholder="Nombre (ej. ~ Haru Oso Menta ~)" class="formulario-admin__entrada">
+        <input type="number" id="prodPrecio" step="0.01" placeholder="Precio (ej. 19.99)" class="formulario-admin__entrada">
+        <select id="prodCategoria" class="formulario-admin__entrada">
+          <option value="videojuegos">Peluches de videojuegos</option>
+          <option value="llaveros">Llaveros</option>
+          <option value="combos">Combos</option>
+          <option value="liquidacion">Liquidación</option>
+        </select>
+        <input type="url" id="prodImagen" placeholder="URL de la imagen (https://...)" class="formulario-admin__entrada">
+        <textarea id="prodDescripcion" placeholder="Descripción corta..." class="formulario-admin__entrada"></textarea>
+
+        <button type="button" class="boton boton--ancho-completo" onclick="agregarProductoFirebase()">
+          Guardar Producto
+        </button>
+
+        <button type="button" class="boton boton--ancho-completo" onclick="cerrarSesionAdmin()" style="margin-top: 8px;">
+          Cerrar Sesión
+        </button>
       </div>
     </div>
   </div>
 
+  <!-- Integración de Firebase (Auth y Firestore) en español -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const configuracionFirebase = {
+      apiKey: "TU_CLAVE_API",
+      authDomain: "TU_DOMINIO_AUTH",
+      projectId: "TU_ID_PROYECTO",
+      storageBucket: "TU_STORAGE_BUCKET",
+      messagingSenderId: "TU_SENDER_ID",
+      appId: "TU_APP_ID"
+    };
+
+    const appFirebase = initializeApp(configuracionFirebase);
+    const autenticacion = getAuth(appFirebase);
+    const baseDatos = getFirestore(appFirebase);
+
+    async function cargarProductosNube() {
+      try {
+        const instantanea = await getDocs(collection(baseDatos, "productos"));
+        if (!instantanea.empty) {
+          const productosNube = instantanea.docs.map((documento) => ({
+            id: documento.id,
+            ...documento.data()
+          }));
+          productos.length = 0;
+          productos.push(...productosNube);
+        }
+      } catch (error) {
+        console.error("Error al cargar productos desde Firebase:", error);
+      }
+      filtrarProductos();
+    }
+
+    window.iniciarSesionAdmin = async function () {
+      const correo = document.getElementById("correoAdmin").value.trim();
+      const contrasena = document.getElementById("contrasenaAdmin").value;
+      try {
+        await signInWithEmailAndPassword(autenticacion, correo, contrasena);
+      } catch (error) {
+        alert("Correo o contraseña incorrectos.");
+      }
+    };
+
+    window.cerrarSesionAdmin = async function () {
+      await signOut(autenticacion);
+    };
+
+    window.agregarProductoFirebase = async function () {
+      const nombre = document.getElementById("prodNombre").value.trim();
+      const precio = parseFloat(document.getElementById("prodPrecio").value);
+      const categoria = document.getElementById("prodCategoria").value;
+      const imagen = document.getElementById("prodImagen").value.trim();
+      const descripcion = document.getElementById("prodDescripcion").value.trim();
+
+      if (!nombre || isNaN(precio) || !imagen || !descripcion) {
+        alert("Completa todos los campos del producto.");
+        return;
+      }
+
+      const nuevoProducto = { nombre, precio, categoria, imagen, descripcion };
+      const referenciaDoc = await addDoc(collection(baseDatos, "productos"), nuevoProducto);
+
+      productos.push({ id: referenciaDoc.id, ...nuevoProducto });
+      filtrarProductos();
+
+      document.getElementById("prodNombre").value = "";
+      document.getElementById("prodPrecio").value = "";
+      document.getElementById("prodImagen").value = "";
+      document.getElementById("prodDescripcion").value = "";
+      alert("¡Producto guardado en la tienda! 🧸");
+    };
+
+    onAuthStateChanged(autenticacion, (usuario) => {
+      const formularioAdmin = document.getElementById("formularioAdmin");
+      const panelAdmin = document.getElementById("panelAdmin");
+      if (usuario) {
+        formularioAdmin.style.display = "none";
+        panelAdmin.style.display = "block";
+      } else {
+        formularioAdmin.style.display = "block";
+        panelAdmin.style.display = "none";
+      }
+    });
+
+    cargarProductosNube();
+  </script>
+
   <script src="script.js"></script>
 </body>
-  
 </html>
-
