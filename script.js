@@ -5,7 +5,8 @@ const productos = [
     categoria: "videojuegos",
     precio: 24.99,
     imagen: "https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=400&auto=format&fit=crop",
-    descripcion: "Oso de felpa verde salvia tradicional, súper suave."
+    descripcion: "Oso de felpa verde salvia tradicional, súper suave.",
+    agotado: false
   },
   {
     id: 2,
@@ -13,7 +14,8 @@ const productos = [
     categoria: "llaveros",
     precio: 12.50,
     imagen: "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=400&auto=format&fit=crop",
-    descripcion: "Tamaño bolsillo con enganche de metal vintage."
+    descripcion: "Tamaño bolsillo con enganche de metal vintage.",
+    agotado: false
   },
   {
     id: 3,
@@ -21,7 +23,8 @@ const productos = [
     categoria: "combos",
     precio: 32.00,
     imagen: "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=400&auto=format&fit=crop",
-    descripcion: "Combo edición limitada con alitas de duende tejido."
+    descripcion: "Combo edición limitada con alitas de duende tejido.",
+    agotado: false
   },
   {
     id: 4,
@@ -29,7 +32,8 @@ const productos = [
     categoria: "liquidacion",
     precio: 9.99,
     imagen: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400&auto=format&fit=crop",
-    descripcion: "Suéter tejido a mano a la medida del oso clásico."
+    descripcion: "Suéter tejido a mano a la medida del oso clásico.",
+    agotado: false
   },
   {
     id: 5,
@@ -37,7 +41,8 @@ const productos = [
     categoria: "videojuegos",
     precio: 26.50,
     imagen: "https://images.unsplash.com/photo-1556012018-50c5c0da73bf?w=400&auto=format&fit=crop",
-    descripcion: "Color crema con detalles de tréboles bordados."
+    descripcion: "Color crema con detalles de tréboles bordados.",
+    agotado: false
   },
   {
     id: 6,
@@ -45,7 +50,8 @@ const productos = [
     categoria: "combos",
     precio: 29.99,
     imagen: "https://images.unsplash.com/photo-1544717305-2782549b5136?w=400&auto=format&fit=crop",
-    descripcion: "Combo oso con sombrerito tejido de rana + llavero."
+    descripcion: "Combo oso con sombrerito tejido de rana + llavero.",
+    agotado: false
   }
 ];
 
@@ -53,6 +59,7 @@ let carrito = [];
 let categoriaActual = "all";
 let productoSeleccionado = null;
 let reproduciendoMusica = false;
+window.imagenSubidaBase64 = "";
 const NUMERO_WHATSAPP = "59170000000";
 
 window.addEventListener("load", () => {
@@ -60,15 +67,75 @@ window.addEventListener("load", () => {
   if (cargador) {
     cargador.style.display = "none";
   }
+  aplicarTemaGuardado();
+  configurarDropzoneAdmin();
+  configurarSliderAmanecer();
+  renderizarListaAdmin();
 });
 
-function alternarBarraLateral() {
-  document.getElementById("barraLateral").classList.toggle("barra-lateral--abierta");
+/* ===== MODO DÍA / NOCHE Y SLIDER AMANECER MORADO ===== */
+function aplicarTemaGuardado() {
+  const tema = localStorage.getItem("haruTema") || "dia";
+  const esNoche = tema === "noche";
+  document.body.classList.toggle("tema-noche", esNoche);
+  const btnTema = document.getElementById("btnTema");
+  if (btnTema) {
+    btnTema.textContent = esNoche ? "☀️ Día" : "🌙 Noche";
+  }
 }
 
+function alternarTema() {
+  const esNoche = !document.body.classList.contains("tema-noche");
+  document.body.classList.toggle("tema-noche", esNoche);
+  localStorage.setItem("haruTema", esNoche ? "noche" : "dia");
+  const btnTema = document.getElementById("btnTema");
+  if (btnTema) {
+    btnTema.textContent = esNoche ? "☀️ Día" : "🌙 Noche";
+  }
+}
+
+function configurarSliderAmanecer() {
+  const slider = document.getElementById("sliderAmanecer");
+  const escenario = document.getElementById("escenarioAmanecer");
+  const cielo = document.getElementById("cieloAmanecer");
+  if (!slider || !escenario || !cielo) return;
+
+  const actualizarFondo = () => {
+    const t = Number(slider.value) / 100; // 0 = negro noche, 1 = amanecer morado
+    cielo.style.opacity = t.toFixed(2);
+    cielo.style.background = `linear-gradient(
+      180deg,
+      rgba(22, 7, 54, ${0.95 * t}) 0%,
+      rgba(96, 22, 138, ${0.9 * t}) 55%,
+      rgba(218, 66, 152, ${0.85 * t}) 100%
+    )`;
+    escenario.style.boxShadow = `0 0 ${18 + t * 24}px rgba(185, 58, 148, ${0.25 + t * 0.5})`;
+  };
+
+  slider.addEventListener("input", actualizarFondo);
+  actualizarFondo();
+}
+
+/* ===== BARRA LATERAL MÓVIL ===== */
+function alternarBarraLateral() {
+  const barra = document.getElementById("barraLateral");
+  if (barra) {
+    barra.classList.toggle("barra-lateral--abierta");
+  }
+}
+
+function cerrarMenuMovil() {
+  if (window.innerWidth <= 768) {
+    const barra = document.getElementById("barraLateral");
+    if (barra) barra.classList.remove("barra-lateral--abierta");
+  }
+}
+
+/* ===== CATÁLOGO Y FILTROS ===== */
 function renderizarProductos(lista) {
   const cuadricula = document.getElementById("cuadriculaProductos");
   const contador = document.getElementById("contadorProductos");
+  if (!cuadricula || !contador) return;
 
   cuadricula.innerHTML = "";
   contador.textContent = `Mostrando ${lista.length} productos`;
@@ -80,14 +147,20 @@ function renderizarProductos(lista) {
 
   lista.forEach((producto) => {
     const idSeguro = typeof producto.id === "string" ? `'${producto.id}'` : producto.id;
+    const estaAgotado = Boolean(producto.agotado);
+
     cuadricula.innerHTML += `
-      <article class="tarjeta-producto">
+      <article class="tarjeta-producto ${estaAgotado ? "tarjeta-producto--agotado" : ""}">
         <img src="${producto.imagen}" alt="${producto.nombre}" class="tarjeta-producto__imagen" onclick="abrirModalProducto(${idSeguro})">
         <h3 class="tarjeta-producto__nombre" onclick="abrirModalProducto(${idSeguro})">${producto.nombre}</h3>
         <p class="tarjeta-producto__descripcion">${producto.descripcion}</p>
         <div class="tarjeta-producto__pie">
           <span class="tarjeta-producto__precio">$${Number(producto.precio).toFixed(2)}</span>
-          <button type="button" class="boton" onclick="agregarAlCarrito(${idSeguro})">+ Agregar</button>
+          ${
+            estaAgotado
+              ? `<button type="button" class="boton boton--agotado" disabled>Agotado</button>`
+              : `<button type="button" class="boton" onclick="agregarAlCarrito(${idSeguro})">+ Agregar</button>`
+          }
         </div>
       </article>
     `;
@@ -99,12 +172,14 @@ function filtrarCategoria(categoria, boton) {
   document.querySelectorAll(".categorias__boton").forEach((b) => {
     b.classList.remove("categorias__boton--activa");
   });
-  boton.classList.add("categorias__boton--activa");
+  if (boton && boton.classList) {
+    boton.classList.add("categorias__boton--activa");
+  }
   filtrarProductos();
 }
 
 function filtrarProductos() {
-  const texto = document.getElementById("entradaBusqueda").value.toLowerCase();
+  const texto = (document.getElementById("entradaBusqueda")?.value || "").toLowerCase();
 
   const filtrados = productos.filter((producto) => {
     const coincideCategoria = categoriaActual === "all" || producto.categoria === categoriaActual;
@@ -117,14 +192,27 @@ function filtrarProductos() {
   renderizarProductos(filtrados);
 }
 
+/* ===== MODAL DE PRODUCTO ===== */
 function abrirModalProducto(id) {
-  productoSeleccionado = productos.find((p) => p.id === id);
+  productoSeleccionado = productos.find((p) => String(p.id) === String(id));
   if (!productoSeleccionado) return;
 
   document.getElementById("tituloModal").textContent = productoSeleccionado.nombre;
   document.getElementById("imagenModal").src = productoSeleccionado.imagen;
   document.getElementById("descripcionModal").textContent = productoSeleccionado.descripcion;
   document.getElementById("precioModal").textContent = `$${Number(productoSeleccionado.precio).toFixed(2)}`;
+
+  const btnAgregar = document.getElementById("btnAgregarModal");
+  if (btnAgregar) {
+    if (productoSeleccionado.agotado) {
+      btnAgregar.textContent = "Producto Agotado";
+      btnAgregar.disabled = true;
+    } else {
+      btnAgregar.textContent = "Agregar al Carrito";
+      btnAgregar.disabled = false;
+    }
+  }
+
   document.getElementById("modalProducto").classList.add("ventana--activa");
 }
 
@@ -133,17 +221,23 @@ function cerrarModalProducto() {
 }
 
 function agregarDesdeModal() {
-  if (productoSeleccionado) {
+  if (productoSeleccionado && !productoSeleccionado.agotado) {
     agregarAlCarrito(productoSeleccionado.id);
     cerrarModalProducto();
   }
 }
 
+/* ===== CARRITO CORREGIDO ===== */
 function agregarAlCarrito(id) {
-  const producto = productos.find((p) => p.id === id);
+  const producto = productos.find((p) => String(p.id) === String(id));
   if (!producto) return;
 
-  const elemento = carrito.find((i) => i.id === id);
+  if (producto.agotado) {
+    alert("Este osito está agotado por el momento.");
+    return;
+  }
+
+  const elemento = carrito.find((i) => String(i.id) === String(id));
 
   if (elemento) {
     elemento.cantidad++;
@@ -155,6 +249,17 @@ function agregarAlCarrito(id) {
   document.getElementById("panelCarrito").classList.add("carrito--abierto");
 }
 
+function cambiarCantidadCarrito(indice, delta) {
+  const item = carrito[indice];
+  if (!item) return;
+
+  item.cantidad += delta;
+  if (item.cantidad <= 0) {
+    carrito.splice(indice, 1);
+  }
+  actualizarInterfazCarrito();
+}
+
 function quitarDelCarrito(indice) {
   carrito.splice(indice, 1);
   actualizarInterfazCarrito();
@@ -164,10 +269,15 @@ function actualizarInterfazCarrito() {
   const contenedor = document.getElementById("elementosCarrito");
   const contador = document.getElementById("contadorCarrito");
   const totalElemento = document.getElementById("totalCarrito");
+  if (!contenedor || !contador || !totalElemento) return;
 
   contenedor.innerHTML = "";
   let total = 0;
   let cantidadTotal = 0;
+
+  if (carrito.length === 0) {
+    contenedor.innerHTML = "<p>Tu carrito está vacío 🧸</p>";
+  }
 
   carrito.forEach((elemento, indice) => {
     const subtotal = Number(elemento.precio) * elemento.cantidad;
@@ -177,10 +287,15 @@ function actualizarInterfazCarrito() {
     contenedor.innerHTML += `
       <div class="carrito__elemento">
         <div>
-          <div class="carrito__titulo-elemento">${elemento.nombre} (x${elemento.cantidad})</div>
+          <div class="carrito__titulo-elemento">${elemento.nombre}</div>
           <div class="carrito__precio-elemento">$${subtotal.toFixed(2)}</div>
         </div>
-        <button type="button" class="boton" onclick="quitarDelCarrito(${indice})">✕</button>
+        <div class="carrito__controles">
+          <button type="button" class="boton" onclick="cambiarCantidadCarrito(${indice}, -1)">−</button>
+          <span>${elemento.cantidad}</span>
+          <button type="button" class="boton" onclick="cambiarCantidadCarrito(${indice}, 1)">+</button>
+          <button type="button" class="boton" onclick="quitarDelCarrito(${indice})">✕</button>
+        </div>
       </div>
     `;
   });
@@ -212,25 +327,136 @@ function enviarPedidoWhatsApp() {
   window.open(`https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`, "_blank");
 }
 
+/* ===== MÚSICA Y MODAL ADMIN ===== */
 function alternarMusica() {
   reproduciendoMusica = !reproduciendoMusica;
-  document.getElementById("vinilo").classList.toggle("reproductor__vinilo--reproduciendo", reproduciendoMusica);
-  document.getElementById("ecualizador").classList.toggle("reproductor__ecualizador--activo", reproduciendoMusica);
+  document.getElementById("vinilo")?.classList.toggle("reproductor__vinilo--reproduciendo", reproduciendoMusica);
+  document.getElementById("ecualizador")?.classList.toggle("reproductor__ecualizador--activo", reproduciendoMusica);
 }
 
 function abrirModalAdmin() {
   document.getElementById("modalAdmin").classList.add("ventana--activa");
+  renderizarListaAdmin();
 }
 
 function cerrarModalAdmin() {
   document.getElementById("modalAdmin").classList.remove("ventana--activa");
 }
 
-// Fallbacks en caso de que Firebase aún no haya cargado o no esté configurado
+/* ===== ARRASTRAR / SUBIR IMAGEN DESDE PC O DISPOSITIVO ===== */
+function configurarDropzoneAdmin() {
+  const dropzone = document.getElementById("dropzoneImagen");
+  const inputArchivo = document.getElementById("prodImagenArchivo");
+  const preview = document.getElementById("previewImagenAdmin");
+  const textoDrop = document.getElementById("dropzoneTexto");
+  if (!dropzone || !inputArchivo) return;
+
+  const procesarImagen = (archivo) => {
+    if (!archivo || !archivo.type.startsWith("image/")) {
+      alert("Selecciona o arrastra un archivo de imagen válido.");
+      return;
+    }
+
+    const lector = new FileReader();
+    lector.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxAncho = 600;
+        let ancho = img.width;
+        let alto = img.height;
+
+        if (ancho > maxAncho) {
+          alto = Math.round((alto * maxAncho) / ancho);
+          ancho = maxAncho;
+        }
+
+        canvas.width = ancho;
+        canvas.height = alto;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, ancho, alto);
+
+        const dataUrl = canvas.toDataURL("image/webp", 0.8);
+        window.imagenSubidaBase64 = dataUrl;
+
+        if (preview) {
+          preview.src = dataUrl;
+          preview.style.display = "block";
+        }
+        if (textoDrop) {
+          textoDrop.style.display = "none";
+        }
+      };
+      img.src = ev.target.result;
+    };
+    lector.readAsDataURL(archivo);
+  };
+
+  dropzone.addEventListener("click", () => inputArchivo.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      inputArchivo.click();
+    }
+  });
+
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("dropzone-imagen--activa");
+  });
+
+  dropzone.addEventListener("dragleave", () => {
+    dropzone.classList.remove("dropzone-imagen--activa");
+  });
+
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dropzone-imagen--activa");
+    if (e.dataTransfer.files.length > 0) {
+      procesarImagen(e.dataTransfer.files[0]);
+    }
+  });
+
+  inputArchivo.addEventListener("change", (e) => {
+    if (e.target.files.length > 0) {
+      procesarImagen(e.target.files[0]);
+    }
+  });
+}
+
+/* ===== LISTA ADMIN: AGOTADO Y ELIMINAR ===== */
+function renderizarListaAdmin() {
+  const contenedor = document.getElementById("listaAdminProductos");
+  if (!contenedor) return;
+
+  if (productos.length === 0) {
+    contenedor.innerHTML = "<p>No hay productos registrados.</p>";
+    return;
+  }
+
+  contenedor.innerHTML = productos
+    .map((p) => {
+      const idSeguro = typeof p.id === "string" ? `'${p.id}'` : p.id;
+      const estadoTexto = p.agotado ? "Marcar Disponible" : "Marcar Agotado";
+      return `
+        <div class="item-admin-producto">
+          <span>${p.nombre} ${p.agotado ? "<strong>[AGOTADO]</strong>" : ""}</span>
+          <div class="item-admin-producto__acciones">
+            <button type="button" class="boton" onclick="alternarAgotadoFirebase(${idSeguro})">${estadoTexto}</button>
+            <button type="button" class="boton boton--peligro" onclick="eliminarProductoFirebase(${idSeguro})">Eliminar</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+// Fallbacks si Firebase no está disponible
 if (typeof window.iniciarSesionAdmin !== "function") {
   window.iniciarSesionAdmin = function () {
     document.getElementById("formularioAdmin").style.display = "none";
     document.getElementById("panelAdmin").style.display = "block";
+    renderizarListaAdmin();
   };
 }
 
@@ -246,23 +472,48 @@ if (typeof window.agregarProductoFirebase !== "function") {
     const nombre = document.getElementById("prodNombre")?.value.trim();
     const precio = parseFloat(document.getElementById("prodPrecio")?.value);
     const categoria = document.getElementById("prodCategoria")?.value || "videojuegos";
-    const imagen = document.getElementById("prodImagen")?.value.trim();
+    const imagen = window.imagenSubidaBase64 || "";
     const descripcion = document.getElementById("prodDescripcion")?.value.trim();
 
     if (!nombre || isNaN(precio) || !imagen || !descripcion) {
-      alert("Completa todos los campos del producto.");
+      alert("Completa todos los campos y arrastra o selecciona una imagen.");
       return;
     }
 
     const nuevoId = productos.length > 0 ? Math.max(...productos.map((p) => Number(p.id) || 0)) + 1 : 1;
-    productos.push({ id: nuevoId, nombre, precio, categoria, imagen, descripcion });
+    productos.push({ id: nuevoId, nombre, precio, categoria, imagen, descripcion, agotado: false });
     filtrarProductos();
+    renderizarListaAdmin();
 
     document.getElementById("prodNombre").value = "";
     document.getElementById("prodPrecio").value = "";
-    document.getElementById("prodImagen").value = "";
     document.getElementById("prodDescripcion").value = "";
+    window.imagenSubidaBase64 = "";
+    const preview = document.getElementById("previewImagenAdmin");
+    const textoDrop = document.getElementById("dropzoneTexto");
+    if (preview) { preview.src = ""; preview.style.display = "none"; }
+    if (textoDrop) textoDrop.style.display = "block";
     alert("Producto agregado en esta sesión.");
+  };
+}
+
+if (typeof window.alternarAgotadoFirebase !== "function") {
+  window.alternarAgotadoFirebase = function (id) {
+    const prod = productos.find((p) => String(p.id) === String(id));
+    if (!prod) return;
+    prod.agotado = !prod.agotado;
+    filtrarProductos();
+    renderizarListaAdmin();
+  };
+}
+
+if (typeof window.eliminarProductoFirebase !== "function") {
+  window.eliminarProductoFirebase = function (id) {
+    const idx = productos.findIndex((p) => String(p.id) === String(id));
+    if (idx === -1) return;
+    productos.splice(idx, 1);
+    filtrarProductos();
+    renderizarListaAdmin();
   };
 }
 
