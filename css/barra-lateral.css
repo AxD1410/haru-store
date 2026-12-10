@@ -5,6 +5,10 @@
   flex-shrink: 0;
 }
 
+.barra-lateral--oculta {
+  display: none !important;
+}
+
 /* Encabezado interno solo visible en celular */
 .barra-lateral__encabezado-movil {
   display: none;
@@ -198,6 +202,19 @@
   border-radius: 4px;
 }
 
+/* Pantalla completa de Inicio */
+.inicio-synthwave--pantalla-completa {
+  margin: 16px;
+  min-height: calc(100vh - 125px);
+  display: flex;
+  flex-direction: column;
+}
+
+.inicio-synthwave--pantalla-completa .inicio-synthwave__escenario {
+  flex-grow: 1;
+  min-height: 440px;
+}
+
 /* ===== CELULAR: DESPLIEGUE DESDE LA DERECHA ===== */
 @media (max-width: 768px) {
   .barra-lateral {
@@ -233,5 +250,14 @@
     margin-bottom: 14px;
     font-family: var(--fuente-pixel);
     font-size: 20px;
+  }
+
+  .inicio-synthwave--pantalla-completa {
+    margin: 10px;
+    min-height: calc(100vh - 140px);
+  }
+
+  .inicio-synthwave--pantalla-completa .inicio-synthwave__escenario {
+    min-height: 360px;
   }
 }
