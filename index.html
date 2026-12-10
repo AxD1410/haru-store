@@ -61,7 +61,7 @@
             🛒 Carrito (<span class="navegacion__contador" id="contadorCarrito">0</span>)
           </button>
           <button type="button" class="boton boton--admin" onclick="abrirModalAdmin()" title="Panel Admin">⚙️</button>
-          <!-- Botón hamburguesa ubicado a la derecha para móvil -->
+          <!-- Botón hamburguesa -->
           <button
             type="button"
             class="navegacion__boton-menu"
@@ -73,10 +73,40 @@
       </nav>
     </header>
 
-    <!-- Diseño principal: Barra lateral + Sección principal -->
-    <div class="diseno-tienda">
+    <!-- SECCIÓN DE INICIO SYNTHWAVE EN PANTALLA COMPLETA -->
+    <section id="seccionInicio" class="inicio-synthwave inicio-synthwave--pantalla-completa">
+      <div class="inicio-synthwave__escenario" id="escenarioAmanecer">
+        <img src="img/fondo-synthwave.avif" alt="Paisaje retro Haru Store" class="inicio-synthwave__imagen">
+        <div class="inicio-synthwave__cielo" id="cieloAmanecer"></div>
 
-      <!-- Barra lateral desplegable (a la derecha en celular) -->
+        <div class="inicio-synthwave__contenido">
+          <span class="inicio-synthwave__etiqueta">~ あ [ BIENVENIDO A ] あ ~</span>
+          <h1 class="inicio-synthwave__titulo">HARU STORE</h1>
+          <p class="inicio-synthwave__subtitulo">Ositos de colección, videojuegos y llaveros con envío a toda Bolivia</p>
+          <button type="button" class="inicio-synthwave__btn" onclick="mostrarTienda()">VER CATÁLOGO ▼</button>
+        </div>
+      </div>
+
+      <!-- Barra deslizante para cambiar fondo de negro a amanecer morado -->
+      <div class="inicio-synthwave__barra-control">
+        <span class="inicio-synthwave__marca-tiempo">🌑 Noche</span>
+        <input
+          type="range"
+          id="sliderAmanecer"
+          class="inicio-synthwave__slider"
+          min="0"
+          max="100"
+          value="0"
+          aria-label="Cambiar fondo de negro a amanecer morado"
+        >
+        <span class="inicio-synthwave__marca-tiempo">🌅 Amanecer Morado</span>
+      </div>
+    </section>
+
+    <!-- Diseño principal: Barra lateral + Sección principal -->
+    <div class="diseno-tienda" id="vistaTienda" style="display: none;">
+
+      <!-- Barra lateral desplegable -->
       <aside class="barra-lateral" id="barraLateral">
         <div class="barra-lateral__encabezado-movil">
           <span>~ Menú Haru ~</span>
@@ -97,7 +127,7 @@
         <nav class="bloque-lateral categorias" aria-label="Categorías de productos">
           <h2 class="bloque-lateral__titulo">Navegación y Categorías</h2>
           <div class="categorias__lista">
-            <a href="#seccionInicio" class="categorias__boton" onclick="cerrarMenuMovil()">🏠 Inicio</a>
+            <button type="button" class="categorias__boton" onclick="mostrarInicio(); cerrarMenuMovil();">🏠 Inicio</button>
             <button type="button" class="categorias__boton categorias__boton--activa" onclick="filtrarCategoria('all', this); cerrarMenuMovil();">Todos los osos</button>
             <button type="button" class="categorias__boton" onclick="filtrarCategoria('videojuegos', this); cerrarMenuMovil();">Peluches de videojuegos</button>
             <button type="button" class="categorias__boton" onclick="filtrarCategoria('llaveros', this); cerrarMenuMovil();">Llaveros</button>
@@ -143,36 +173,6 @@
 
       <!-- Sección principal -->
       <main class="seccion-principal">
-
-        <!-- NUEVA SECCIÓN DE INICIO SYNTHWAVE CON LETRA PIXELADA -->
-        <section id="seccionInicio" class="inicio-synthwave">
-          <div class="inicio-synthwave__escenario" id="escenarioAmanecer">
-            <img src="img/fondo-synthwave.avif" alt="Paisaje retro Haru Store" class="inicio-synthwave__imagen">
-            <div class="inicio-synthwave__cielo" id="cieloAmanecer"></div>
-
-            <div class="inicio-synthwave__contenido">
-              <span class="inicio-synthwave__etiqueta">~ あ [ BIENVENIDO A ] あ ~</span>
-              <h1 class="inicio-synthwave__titulo">HARU STORE</h1>
-              <p class="inicio-synthwave__subtitulo">Ositos de colección, videojuegos y llaveros con envío a toda Bolivia</p>
-              <a href="#seccionCatalogo" class="inicio-synthwave__btn">VER CATÁLOGO ▼</a>
-            </div>
-          </div>
-
-          <!-- Barra deslizante para cambiar fondo de negro a amanecer morado -->
-          <div class="inicio-synthwave__barra-control">
-            <span class="inicio-synthwave__marca-tiempo">🌑 Noche</span>
-            <input
-              type="range"
-              id="sliderAmanecer"
-              class="inicio-synthwave__slider"
-              min="0"
-              max="100"
-              value="0"
-              aria-label="Cambiar fondo de negro a amanecer morado"
-            >
-            <span class="inicio-synthwave__marca-tiempo">🌅 Amanecer Morado</span>
-          </div>
-        </section>
 
         <section class="portada">
           <div class="portada__caja">
@@ -393,8 +393,10 @@
         filtrarProductos();
         if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
       } catch (error) {
-        console.error("Error al actualizar estado:", error);
-        alert("No se pudo cambiar el estado del producto.");
+        console.warn("Actualizando estado en vista local:", error);
+        if (typeof window.alternarAgotadoLocal === "function") {
+          window.alternarAgotadoLocal(idProducto);
+        }
       }
     };
 
@@ -407,8 +409,10 @@
         filtrarProductos();
         if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
       } catch (error) {
-        console.error("Error al eliminar producto:", error);
-        alert("No se pudo eliminar el producto.");
+        console.warn("Eliminando producto en vista local:", error);
+        if (typeof window.eliminarProductoLocal === "function") {
+          window.eliminarProductoLocal(idProducto);
+        }
       }
     };
 
