@@ -61,6 +61,7 @@ let productoSeleccionado = null;
 let reproduciendoMusica = false;
 window.imagenSubidaBase64 = "";
 const NUMERO_WHATSAPP = "59176296033";
+window.NUMERO_WHATSAPP = NUMERO_WHATSAPP;
 
 window.addEventListener("load", () => {
   const cargador = document.getElementById("pantallaCarga");
@@ -351,7 +352,8 @@ function enviarPedidoWhatsApp() {
   });
 
   mensaje += `\nTotal: $${total.toFixed(2)}`;
-  window.open(`https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`, "_blank");
+  const urlWhatsApp = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+  window.open(urlWhatsApp, "_blank", "noopener,noreferrer");
 }
 
 /* ===== MÚSICA Y MODAL ADMIN ===== */
