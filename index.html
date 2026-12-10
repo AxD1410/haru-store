@@ -7,14 +7,14 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 
   <!-- Orquestador principal de estilos -->
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
 
-  <!-- Pantalla de carga con spinner renovado -->
+  <!-- Pantalla de carga -->
   <div id="pantallaCarga" class="cargador">
     <div class="cargador__aro" aria-hidden="true"></div>
     <span class="cargador__texto">Cargando Haru Store...</span>
@@ -39,12 +39,6 @@
 
       <nav class="navegacion" aria-label="Barra principal de la tienda">
         <div class="navegacion__izquierda">
-          <button
-            type="button"
-            class="navegacion__boton-menu"
-            onclick="alternarBarraLateral()"
-            aria-label="Abrir o cerrar menú lateral"
-          >☰</button>
           <span class="navegacion__estado navegacion__estado--abierta">🟢 TIENDA ABIERTA</span>
         </div>
 
@@ -60,10 +54,21 @@
         </div>
 
         <div class="navegacion__acciones">
+          <button type="button" class="boton" id="btnTema" onclick="alternarTema()" title="Cambiar entre modo día y modo noche">
+            🌙 Noche
+          </button>
           <button type="button" class="navegacion__carrito" onclick="alternarCarrito()">
             🛒 Carrito (<span class="navegacion__contador" id="contadorCarrito">0</span>)
           </button>
           <button type="button" class="boton boton--admin" onclick="abrirModalAdmin()" title="Panel Admin">⚙️</button>
+          <!-- Botón hamburguesa ubicado a la derecha para móvil -->
+          <button
+            type="button"
+            class="navegacion__boton-menu"
+            id="btnHamburguesa"
+            onclick="alternarBarraLateral()"
+            aria-label="Abrir o cerrar menú lateral"
+          >☰</button>
         </div>
       </nav>
     </header>
@@ -71,8 +76,13 @@
     <!-- Diseño principal: Barra lateral + Sección principal -->
     <div class="diseno-tienda">
 
-      <!-- Barra lateral izquierda desplegable -->
-      <aside class="barra-lateral barra-lateral--abierta" id="barraLateral">
+      <!-- Barra lateral desplegable (a la derecha en celular) -->
+      <aside class="barra-lateral" id="barraLateral">
+        <div class="barra-lateral__encabezado-movil">
+          <span>~ Menú Haru ~</span>
+          <button type="button" class="barra-lateral__cerrar" onclick="alternarBarraLateral()" aria-label="Cerrar menú">✕</button>
+        </div>
+
         <section class="bloque-lateral tarjeta-perfil">
           <div class="tarjeta-perfil__avatar">
             <img src="https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=200&auto=format&fit=crop" alt="Avatar de Haru" class="tarjeta-perfil__imagen">
@@ -85,13 +95,14 @@
         </section>
 
         <nav class="bloque-lateral categorias" aria-label="Categorías de productos">
-          <h2 class="bloque-lateral__titulo">Categorías</h2>
+          <h2 class="bloque-lateral__titulo">Navegación y Categorías</h2>
           <div class="categorias__lista">
-            <button type="button" class="categorias__boton categorias__boton--activa" onclick="filtrarCategoria('all', this)">Todos los osos</button>
-            <button type="button" class="categorias__boton" onclick="filtrarCategoria('videojuegos', this)">Peluches de videojuegos</button>
-            <button type="button" class="categorias__boton" onclick="filtrarCategoria('llaveros', this)">Llaveros</button>
-            <button type="button" class="categorias__boton" onclick="filtrarCategoria('combos', this)">Combos</button>
-            <button type="button" class="categorias__boton" onclick="filtrarCategoria('liquidacion', this)">Liquidación</button>
+            <a href="#seccionInicio" class="categorias__boton" onclick="cerrarMenuMovil()">🏠 Inicio</a>
+            <button type="button" class="categorias__boton categorias__boton--activa" onclick="filtrarCategoria('all', this); cerrarMenuMovil();">Todos los osos</button>
+            <button type="button" class="categorias__boton" onclick="filtrarCategoria('videojuegos', this); cerrarMenuMovil();">Peluches de videojuegos</button>
+            <button type="button" class="categorias__boton" onclick="filtrarCategoria('llaveros', this); cerrarMenuMovil();">Llaveros</button>
+            <button type="button" class="categorias__boton" onclick="filtrarCategoria('combos', this); cerrarMenuMovil();">Combos</button>
+            <button type="button" class="categorias__boton" onclick="filtrarCategoria('liquidacion', this); cerrarMenuMovil();">Liquidación</button>
           </div>
         </nav>
 
@@ -130,17 +141,47 @@
         </section>
       </aside>
 
-      <!-- Sección principal derecha -->
+      <!-- Sección principal -->
       <main class="seccion-principal">
+
+        <!-- NUEVA SECCIÓN DE INICIO SYNTHWAVE CON LETRA PIXELADA -->
+        <section id="seccionInicio" class="inicio-synthwave">
+          <div class="inicio-synthwave__escenario" id="escenarioAmanecer">
+            <img src="img/fondo-synthwave.png" alt="Paisaje retro Haru Store" class="inicio-synthwave__imagen">
+            <div class="inicio-synthwave__cielo" id="cieloAmanecer"></div>
+
+            <div class="inicio-synthwave__contenido">
+              <span class="inicio-synthwave__etiqueta">~ あ [ BIENVENIDO A ] あ ~</span>
+              <h1 class="inicio-synthwave__titulo">HARU STORE</h1>
+              <p class="inicio-synthwave__subtitulo">Ositos de colección, videojuegos y llaveros con envío a toda Bolivia</p>
+              <a href="#seccionCatalogo" class="inicio-synthwave__btn">VER CATÁLOGO ▼</a>
+            </div>
+          </div>
+
+          <!-- Barra deslizante para cambiar fondo de negro a amanecer morado -->
+          <div class="inicio-synthwave__barra-control">
+            <span class="inicio-synthwave__marca-tiempo">🌑 Noche</span>
+            <input
+              type="range"
+              id="sliderAmanecer"
+              class="inicio-synthwave__slider"
+              min="0"
+              max="100"
+              value="0"
+              aria-label="Cambiar fondo de negro a amanecer morado"
+            >
+            <span class="inicio-synthwave__marca-tiempo">🌅 Amanecer Morado</span>
+          </div>
+        </section>
 
         <section class="portada">
           <div class="portada__caja">
-            <h1 class="portada__titulo">~ Clásicos ~</h1>
+            <h2 class="portada__titulo">~ Clásicos ~</h2>
             <p class="portada__subtitulo">Los compañeros de siempre, listos para un abrazo.</p>
           </div>
         </section>
 
-        <section class="catalogo">
+        <section class="catalogo" id="seccionCatalogo">
           <div class="catalogo__encabezado">
             <h2 class="catalogo__titulo">Catálogo Disponible</h2>
             <span class="catalogo__contador" id="contadorProductos">Cargando...</span>
@@ -149,7 +190,6 @@
           <div class="catalogo__cuadricula" id="cuadriculaProductos"></div>
         </section>
 
-        <!-- Se acomoda automáticamente debajo del catálogo -->
         <section class="informacion">
           <article class="bloque-lateral informacion__tarjeta">
             <h2 class="bloque-lateral__titulo">Osos y Peluches</h2>
@@ -196,7 +236,7 @@
         <div class="ventana__detalles">
           <p id="descripcionModal" class="ventana__descripcion"></p>
           <div class="ventana__precio" id="precioModal">$0.00</div>
-          <button type="button" class="boton boton--terminal boton--ancho-completo" onclick="agregarDesdeModal()">
+          <button type="button" id="btnAgregarModal" class="boton boton--terminal boton--ancho-completo" onclick="agregarDesdeModal()">
             Agregar al Carrito
           </button>
         </div>
@@ -206,7 +246,7 @@
 
   <!-- Ventana modal de administración -->
   <div class="ventana" id="modalAdmin">
-    <div class="ventana__caja ventana__caja--terminal ventana__caja--estrecha">
+    <div class="ventana__caja ventana__caja--terminal ventana__caja--admin">
       <div class="ventana__encabezado">
         <h2 class="ventana__titulo">Panel Admin</h2>
         <button type="button" class="ventana__cerrar" onclick="cerrarModalAdmin()" aria-label="Cerrar ventana">✕</button>
@@ -231,14 +271,25 @@
           <option value="combos">Combos</option>
           <option value="liquidacion">Liquidación</option>
         </select>
-        <input type="url" id="prodImagen" placeholder="URL de la imagen (https://...)" class="formulario-admin__entrada">
+
+        <!-- Zona para arrastrar o cargar imagen desde el dispositivo -->
+        <div id="dropzoneImagen" class="dropzone-imagen" tabindex="0">
+          <input type="file" id="prodImagenArchivo" accept="image/*" hidden>
+          <p id="dropzoneTexto" class="dropzone-imagen__texto">📁 Arrastra la imagen aquí desde tu PC o haz clic para elegir</p>
+          <img id="previewImagenAdmin" class="dropzone-imagen__preview" alt="Vista previa" style="display: none;">
+        </div>
+
         <textarea id="prodDescripcion" placeholder="Descripción corta..." class="formulario-admin__entrada"></textarea>
 
         <button type="button" class="boton boton--ancho-completo" onclick="agregarProductoFirebase()">
           Guardar Producto
         </button>
 
-        <button type="button" class="boton boton--ancho-completo" onclick="cerrarSesionAdmin()" style="margin-top: 8px;">
+        <!-- Gestión de productos existentes (Agotado / Eliminar) -->
+        <h3 class="bloque-lateral__titulo" style="margin-top: 16px;">Administrar productos</h3>
+        <div id="listaAdminProductos" class="lista-admin-productos"></div>
+
+        <button type="button" class="boton boton--ancho-completo" onclick="cerrarSesionAdmin()" style="margin-top: 12px;">
           Cerrar Sesión
         </button>
       </div>
@@ -249,7 +300,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const configuracionFirebase = {
       apiKey: "AIzaSyCJE77BKy1qeVLr4xlKnrt74q9QsNkt694",
@@ -271,6 +322,7 @@
         if (!instantanea.empty) {
           const productosNube = instantanea.docs.map((documento) => ({
             id: documento.id,
+            agotado: false,
             ...documento.data()
           }));
           productos.length = 0;
@@ -280,6 +332,7 @@
         console.error("Error al cargar productos desde Firebase:", error);
       }
       filtrarProductos();
+      if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
     }
 
     window.iniciarSesionAdmin = async function () {
@@ -300,25 +353,63 @@
       const nombre = document.getElementById("prodNombre").value.trim();
       const precio = parseFloat(document.getElementById("prodPrecio").value);
       const categoria = document.getElementById("prodCategoria").value;
-      const imagen = document.getElementById("prodImagen").value.trim();
+      const imagen = window.imagenSubidaBase64 || "";
       const descripcion = document.getElementById("prodDescripcion").value.trim();
 
       if (!nombre || isNaN(precio) || !imagen || !descripcion) {
-        alert("Completa todos los campos del producto.");
+        alert("Completa todos los campos y arrastra o selecciona una imagen.");
         return;
       }
 
-      const nuevoProducto = { nombre, precio, categoria, imagen, descripcion };
-      const referenciaDoc = await addDoc(collection(baseDatos, "productos"), nuevoProducto);
+      const nuevoProducto = { nombre, precio, categoria, imagen, descripcion, agotado: false };
+      try {
+        const referenciaDoc = await addDoc(collection(baseDatos, "productos"), nuevoProducto);
+        productos.push({ id: referenciaDoc.id, ...nuevoProducto });
+        filtrarProductos();
+        if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
 
-      productos.push({ id: referenciaDoc.id, ...nuevoProducto });
-      filtrarProductos();
+        document.getElementById("prodNombre").value = "";
+        document.getElementById("prodPrecio").value = "";
+        document.getElementById("prodDescripcion").value = "";
+        window.imagenSubidaBase64 = "";
+        const preview = document.getElementById("previewImagenAdmin");
+        const textoDrop = document.getElementById("dropzoneTexto");
+        if (preview) { preview.src = ""; preview.style.display = "none"; }
+        if (textoDrop) textoDrop.style.display = "block";
+        alert("¡Producto guardado en la tienda! 🧸");
+      } catch (error) {
+        console.error(error);
+        alert("Error al guardar el producto. Verifica que la imagen no sea demasiado pesada.");
+      }
+    };
 
-      document.getElementById("prodNombre").value = "";
-      document.getElementById("prodPrecio").value = "";
-      document.getElementById("prodImagen").value = "";
-      document.getElementById("prodDescripcion").value = "";
-      alert("¡Producto guardado en la tienda! 🧸");
+    window.alternarAgotadoFirebase = async function (idProducto) {
+      const producto = productos.find((p) => String(p.id) === String(idProducto));
+      if (!producto) return;
+      const nuevoEstado = !producto.agotado;
+      try {
+        await updateDoc(doc(baseDatos, "productos", String(idProducto)), { agotado: nuevoEstado });
+        producto.agotado = nuevoEstado;
+        filtrarProductos();
+        if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
+      } catch (error) {
+        console.error("Error al actualizar estado:", error);
+        alert("No se pudo cambiar el estado del producto.");
+      }
+    };
+
+    window.eliminarProductoFirebase = async function (idProducto) {
+      if (!confirm("¿Seguro que deseas eliminar este producto permanentemente?")) return;
+      try {
+        await deleteDoc(doc(baseDatos, "productos", String(idProducto)));
+        const indice = productos.findIndex((p) => String(p.id) === String(idProducto));
+        if (indice !== -1) productos.splice(indice, 1);
+        filtrarProductos();
+        if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
+      } catch (error) {
+        console.error("Error al eliminar producto:", error);
+        alert("No se pudo eliminar el producto.");
+      }
     };
 
     onAuthStateChanged(autenticacion, (usuario) => {
@@ -327,6 +418,7 @@
       if (usuario) {
         formularioAdmin.style.display = "none";
         panelAdmin.style.display = "block";
+        if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
       } else {
         formularioAdmin.style.display = "block";
         panelAdmin.style.display = "none";
