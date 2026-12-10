@@ -60,7 +60,7 @@ let categoriaActual = "all";
 let productoSeleccionado = null;
 let reproduciendoMusica = false;
 window.imagenSubidaBase64 = "";
-const NUMERO_WHATSAPP = "59170000000";
+const NUMERO_WHATSAPP = "59176296033";
 
 window.addEventListener("load", () => {
   const cargador = document.getElementById("pantallaCarga");
