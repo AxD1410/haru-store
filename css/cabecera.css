@@ -2,7 +2,7 @@
   background-color: var(--bg-secondary);
   border-bottom: 2px solid var(--border-color);
 }
- 
+
 .cabecera__barra {
   background-color: var(--border-color);
   color: var(--text-light);
@@ -11,12 +11,12 @@
   justify-content: space-between;
   align-items: center;
 }
- 
+
 .cabecera__controles {
   display: flex;
   gap: 6px;
 }
- 
+
 .cabecera__boton {
   background-color: var(--bg-primary);
   color: var(--text-main);
@@ -26,27 +26,27 @@
   font-size: 12px;
   cursor: pointer;
 }
- 
+
 .cabecera__boton--cerrar {
   font-weight: bold;
 }
- 
+
 .marca {
   display: flex;
   align-items: center;
   gap: 8px;
 }
- 
+
 .marca__icono {
   font-size: 18px;
 }
- 
+
 .marca__titulo {
   font-family: var(--font-pixel);
   font-size: 24px;
   font-weight: normal;
 }
- 
+
 .navegacion {
   padding: 10px 15px;
   display: flex;
@@ -55,13 +55,13 @@
   align-items: center;
   gap: 10px;
 }
- 
+
 .navegacion__izquierda {
   display: flex;
   align-items: center;
   gap: 8px;
 }
- 
+
 .navegacion__boton-menu {
   background-color: var(--bg-primary);
   color: var(--text-main);
@@ -71,12 +71,14 @@
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
- 
+
 .navegacion__boton-menu:hover {
   background-color: var(--accent-green);
+  transform: translateY(-1px);
 }
- 
+
 .navegacion__estado {
   padding: 4px 10px;
   border: 1.5px solid var(--border-color);
@@ -84,18 +86,22 @@
   font-size: 12px;
   font-weight: bold;
 }
- 
+
 .navegacion__estado--abierta {
   background-color: #CBE0C7;
+  color: #122114;
 }
- 
+
 .navegacion__acciones {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
- 
+
 .navegacion__carrito {
   background-color: var(--accent-green);
+  color: var(--text-main);
   border: 2px solid var(--border-color);
   padding: 6px 12px;
   font-family: var(--font-mono);
@@ -103,7 +109,7 @@
   border-radius: 5px;
   cursor: pointer;
 }
- 
+
 .buscador {
   display: flex;
   align-items: center;
@@ -115,15 +121,47 @@
   flex-grow: 1;
   max-width: 380px;
 }
- 
+
 .buscador__icono {
   font-size: 13px;
 }
- 
+
 .buscador__entrada {
   border: none;
   outline: none;
   width: 100%;
+  background: transparent;
+  color: #111827;
   font-family: var(--font-mono);
   font-size: 12px;
+}
+
+/* ===== CELULAR: BOTÓN HAMBURGUESA A LA DERECHA ===== */
+@media (max-width: 768px) {
+  .navegacion {
+    gap: 8px;
+  }
+
+  .navegacion__izquierda {
+    order: 1;
+  }
+
+  .navegacion__acciones {
+    order: 2;
+    margin-left: auto;
+    justify-content: flex-end;
+  }
+
+  /* Empuja el botón hamburguesa al extremo derecho de la fila de acciones */
+  .navegacion__boton-menu,
+  #btnHamburguesa {
+    order: 99;
+    margin-left: 2px;
+  }
+
+  .buscador {
+    order: 3;
+    flex-basis: 100%;
+    max-width: 100%;
+  }
 }
