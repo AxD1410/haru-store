@@ -70,8 +70,31 @@ window.addEventListener("load", () => {
   aplicarTemaGuardado();
   configurarDropzoneAdmin();
   configurarSliderAmanecer();
+  renderizarProductos(productos);
   renderizarListaAdmin();
 });
+
+/* ===== NAVEGACIÓN ENTRE INICIO (PANTALLA COMPLETA) Y TIENDA ===== */
+function mostrarTienda() {
+  const inicio = document.getElementById("seccionInicio");
+  const tienda = document.getElementById("vistaTienda");
+  if (inicio) inicio.style.display = "none";
+  if (tienda) {
+    tienda.style.display = "flex";
+    filtrarProductos();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function mostrarInicio() {
+  const inicio = document.getElementById("seccionInicio");
+  const tienda = document.getElementById("vistaTienda");
+  if (tienda) tienda.style.display = "none";
+  if (inicio) {
+    inicio.style.display = "flex";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
 
 /* ===== MODO DÍA / NOCHE Y SLIDER AMANECER MORADO ===== */
 function aplicarTemaGuardado() {
@@ -101,7 +124,7 @@ function configurarSliderAmanecer() {
   if (!slider || !escenario || !cielo) return;
 
   const actualizarFondo = () => {
-    const t = Number(slider.value) / 100; // 0 = negro noche, 1 = amanecer morado
+    const t = Number(slider.value) / 100;
     cielo.style.opacity = t.toFixed(2);
     cielo.style.background = `linear-gradient(
       180deg,
@@ -116,11 +139,15 @@ function configurarSliderAmanecer() {
   actualizarFondo();
 }
 
-/* ===== BARRA LATERAL MÓVIL ===== */
+/* ===== BARRA LATERAL MÓVIL Y PC ===== */
 function alternarBarraLateral() {
   const barra = document.getElementById("barraLateral");
-  if (barra) {
+  if (!barra) return;
+
+  if (window.innerWidth <= 768) {
     barra.classList.toggle("barra-lateral--abierta");
+  } else {
+    barra.classList.toggle("barra-lateral--oculta");
   }
 }
 
@@ -424,6 +451,26 @@ function configurarDropzoneAdmin() {
   });
 }
 
+/* ===== ACCIONES ADMIN LOCALES CON RESPALDO SEGURO ===== */
+function alternarAgotadoLocal(idProducto) {
+  const producto = productos.find((p) => String(p.id) === String(idProducto));
+  if (!producto) return;
+  producto.agotado = !producto.agotado;
+  filtrarProductos();
+  renderizarListaAdmin();
+}
+
+function eliminarProductoLocal(idProducto) {
+  const indice = productos.findIndex((p) => String(p.id) === String(idProducto));
+  if (indice === -1) return;
+  productos.splice(indice, 1);
+  filtrarProductos();
+  renderizarListaAdmin();
+}
+
+window.alternarAgotadoLocal = alternarAgotadoLocal;
+window.eliminarProductoLocal = eliminarProductoLocal;
+
 /* ===== LISTA ADMIN: AGOTADO Y ELIMINAR ===== */
 function renderizarListaAdmin() {
   const contenedor = document.getElementById("listaAdminProductos");
@@ -451,7 +498,6 @@ function renderizarListaAdmin() {
     .join("");
 }
 
-// Fallbacks si Firebase no está disponible
 if (typeof window.iniciarSesionAdmin !== "function") {
   window.iniciarSesionAdmin = function () {
     document.getElementById("formularioAdmin").style.display = "none";
@@ -498,23 +544,11 @@ if (typeof window.agregarProductoFirebase !== "function") {
 }
 
 if (typeof window.alternarAgotadoFirebase !== "function") {
-  window.alternarAgotadoFirebase = function (id) {
-    const prod = productos.find((p) => String(p.id) === String(id));
-    if (!prod) return;
-    prod.agotado = !prod.agotado;
-    filtrarProductos();
-    renderizarListaAdmin();
-  };
+  window.alternarAgotadoFirebase = alternarAgotadoLocal;
 }
 
 if (typeof window.eliminarProductoFirebase !== "function") {
-  window.eliminarProductoFirebase = function (id) {
-    const idx = productos.findIndex((p) => String(p.id) === String(id));
-    if (idx === -1) return;
-    productos.splice(idx, 1);
-    filtrarProductos();
-    renderizarListaAdmin();
-  };
+  window.eliminarProductoFirebase = eliminarProductoLocal;
 }
 
 renderizarProductos(productos);
