@@ -183,7 +183,7 @@ function renderizarProductos(lista) {
         <h3 class="tarjeta-producto__nombre" onclick="abrirModalProducto(${idSeguro})">${producto.nombre}</h3>
         <p class="tarjeta-producto__descripcion">${producto.descripcion}</p>
         <div class="tarjeta-producto__pie">
-          <span class="tarjeta-producto__precio">$${Number(producto.precio).toFixed(2)}</span>
+          <span class="tarjeta-producto__precio">Bs. ${Number(producto.precio).toFixed(2)}</span>
           ${
             estaAgotado
               ? `<button type="button" class="boton boton--agotado" disabled>Agotado</button>`
@@ -228,7 +228,7 @@ function abrirModalProducto(id) {
   document.getElementById("tituloModal").textContent = productoSeleccionado.nombre;
   document.getElementById("imagenModal").src = productoSeleccionado.imagen;
   document.getElementById("descripcionModal").textContent = productoSeleccionado.descripcion;
-  document.getElementById("precioModal").textContent = `$${Number(productoSeleccionado.precio).toFixed(2)}`;
+  document.getElementById("precioModal").textContent = `Bs. ${Number(productoSeleccionado.precio).toFixed(2)}`;
 
   const btnAgregar = document.getElementById("btnAgregarModal");
   if (btnAgregar) {
@@ -316,7 +316,7 @@ function actualizarInterfazCarrito() {
       <div class="carrito__elemento">
         <div>
           <div class="carrito__titulo-elemento">${elemento.nombre}</div>
-          <div class="carrito__precio-elemento">$${subtotal.toFixed(2)}</div>
+          <div class="carrito__precio-elemento">Bs. ${subtotal.toFixed(2)}</div>
         </div>
         <div class="carrito__controles">
           <button type="button" class="boton" onclick="cambiarCantidadCarrito(${indice}, -1)">−</button>
@@ -329,7 +329,7 @@ function actualizarInterfazCarrito() {
   });
 
   contador.textContent = cantidadTotal;
-  totalElemento.textContent = `$${total.toFixed(2)}`;
+  totalElemento.textContent = `Bs. ${total.toFixed(2)}`;
 }
 
 function alternarCarrito() {
@@ -348,10 +348,10 @@ function enviarPedidoWhatsApp() {
   carrito.forEach((elemento, i) => {
     const subtotal = Number(elemento.precio) * elemento.cantidad;
     total += subtotal;
-    mensaje += `${i + 1}. ${elemento.nombre} (x${elemento.cantidad}) - $${subtotal.toFixed(2)}\n`;
+    mensaje += `${i + 1}. ${elemento.nombre} (x${elemento.cantidad}) - Bs. ${subtotal.toFixed(2)}\n`;
   });
 
-  mensaje += `\nTotal: $${total.toFixed(2)}`;
+  mensaje += `\nTotal: Bs. ${total.toFixed(2)}`;
   const urlWhatsApp = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
   window.open(urlWhatsApp, "_blank", "noopener,noreferrer");
 }
