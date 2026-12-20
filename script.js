@@ -109,7 +109,6 @@ function actualizarEstadoNieve() {
   }
 }
 
-/* ===== NAVEGACIÓN ENTRE INICIO, TIENDA Y ÁRBOL NAVIDEÑO ===== */
 function mostrarTienda() {
   const inicio = document.getElementById("seccionInicio");
   const arbol = document.getElementById("vistaArbolNavidad");
@@ -152,7 +151,6 @@ function mostrarArbolNavidad() {
   actualizarEstadoNieve();
 }
 
-/* ===== MODO DÍA / NOCHE Y SLIDER AMANECER MORADO ===== */
 function aplicarTemaGuardado() {
   const tema = localStorage.getItem("haruTema") || "dia";
   const esNoche = tema === "noche";
@@ -195,7 +193,6 @@ function configurarSliderAmanecer() {
   actualizarFondo();
 }
 
-/* ===== BARRA LATERAL MÓVIL Y PC ===== */
 function alternarBarraLateral() {
   const barra = document.getElementById("barraLateral");
   if (!barra) return;
@@ -214,7 +211,6 @@ function cerrarMenuMovil() {
   }
 }
 
-/* ===== CATÁLOGO Y FILTROS ===== */
 function renderizarProductos(lista) {
   const cuadricula = document.getElementById("cuadriculaProductos");
   const contador = document.getElementById("contadorProductos");
@@ -277,7 +273,6 @@ function filtrarProductos() {
 }
 window.filtrarProductos = filtrarProductos;
 
-/* ===== MODAL DE PRODUCTO ===== */
 function abrirModalProducto(id) {
   productoSeleccionado = productos.find((p) => String(p.id) === String(id));
   if (!productoSeleccionado) return;
@@ -312,7 +307,6 @@ function agregarDesdeModal() {
   }
 }
 
-/* ===== CARRITO ===== */
 function agregarAlCarrito(id) {
   const producto = productos.find((p) => String(p.id) === String(id));
   if (!producto) return;
@@ -323,7 +317,6 @@ function agregarAlCarrito(id) {
   }
 
   const elemento = carrito.find((i) => String(i.id) === String(id));
-
   if (elemento) {
     elemento.cantidad++;
   } else {
@@ -413,7 +406,6 @@ function enviarPedidoWhatsApp() {
   window.open(urlWhatsApp, "_blank", "noopener,noreferrer");
 }
 
-/* ===== MÚSICA Y MODAL ADMIN ===== */
 function alternarMusica() {
   reproduciendoMusica = !reproduciendoMusica;
   document.getElementById("vinilo")?.classList.toggle("reproductor__vinilo--reproduciendo", reproduciendoMusica);
@@ -608,7 +600,6 @@ if (typeof window.eliminarProductoFirebase !== "function") {
   window.eliminarProductoFirebase = eliminarProductoLocal;
 }
 
-/* ===== ÁRBOL NAVIDEÑO CON ESFERAS DE FOTO ===== */
 const CLAVE_ESFERAS = "haruEsferasNavidad_v1";
 
 function obtenerEsferasSeguidores() {
@@ -742,7 +733,6 @@ function renderizarArbolSeguidores() {
   });
 }
 
-/* ===== LLUVIA DE NIEVE (ACTIVA FUERA DE #seccionInicio) ===== */
 (function iniciarNieveHaru() {
   const canvas = document.getElementById("canvasNieve");
   if (!canvas) return;
@@ -790,7 +780,6 @@ function renderizarArbolSeguidores() {
   requestAnimationFrame(animar);
 })();
 
-/* ===== ANIMACIÓN DE ESTRELLAS (PORTADA HARU STORE) ===== */
 let estrellasHaruIniciadas = false;
 
 function iniciarEstrellasHaru() {
@@ -887,3 +876,5 @@ function iniciarEstrellasHaru() {
 }
 
 renderizarProductos(productos);
+¿Al abrir Sources → script.js en la línea 619 ves exactamente renderizarArbolSeguidores o un código distinto al de arriba?   
+image_2a15c4.png
