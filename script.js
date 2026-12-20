@@ -59,11 +59,48 @@ let carrito = [];
 let categoriaActual = "all";
 let productoSeleccionado = null;
 let reproduciendoMusica = false;
+let nieveActiva = false;
 window.imagenSubidaBase64 = "";
 const NUMERO_WHATSAPP = "59176296033";
 window.NUMERO_WHATSAPP = NUMERO_WHATSAPP;
 
 const formatearBs = (valor) => `Bs. ${Number(valor || 0).toFixed(2)}`;
+
+const SEGUIDORES_INICIALES = [
+  "peludita_traviesa",
+  "☆ 𝐤𝐞𝐢𝐥𝐲 ּ ָ༉",
+  "゛𓏻꒰ঌ﹕ 𝘕𝘰𝘦.",
+  "Verity_lover",
+  "Samanta 🦋🌹",
+  "@Abigail_",
+  "МИКЕЛИܔ",
+  "___pursuer___",
+  "Rosisela Mamani Linares",
+  "꧁♡🌸桜の女の子🌸꧂",
+  "Mayra ☕",
+  "Vikthoriae",
+  "sara_aguilarH",
+  "🥞ᩙᰰꘕ kenny.exe_ez",
+  "Glax",
+  "alex_Zientificlly%π",
+  "aylen abril mamani",
+  "Marche",
+  "ဗ Bendy Reels ဗ",
+  "☀️✨️👓《JØSE》🎧✨️☀️",
+  "Marinette Dupain-Cheng (uwu)",
+  "🐞🥠 alouettedor",
+  "Ale.alejandraִ ࣪𖤐.ᐟ",
+  "bugaboo 🐞",
+  "~*€©€©*~",
+  "Just me ? :]",
+  "The Crawler",
+  "405",
+  "alba🐞🥕",
+  "Benjamina Camaya Mascaya",
+  "victoria sharon"
+];
+
+const PALETA_ESFERAS = ["#55FF77", "#ff4d8d", "#7df9ff", "#ffd166", "#c084fc"];
 
 window.addEventListener("load", () => {
   const cargador = document.getElementById("pantallaCarga");
@@ -75,29 +112,62 @@ window.addEventListener("load", () => {
   configurarSliderAmanecer();
   renderizarProductos(productos);
   renderizarListaAdmin();
+  renderizarArbolSeguidores();
+  iniciarEstrellasHaru();
+  actualizarEstadoNieve();
 });
 
-/* ===== NAVEGACIÓN ENTRE INICIO (PANTALLA COMPLETA) Y TIENDA ===== */
+function actualizarEstadoNieve() {
+  const inicio = document.getElementById("seccionInicio");
+  const canvasNieve = document.getElementById("canvasNieve");
+  const enInicio = inicio && getComputedStyle(inicio).display !== "none";
+  nieveActiva = !enInicio;
+  if (canvasNieve) {
+    canvasNieve.style.display = nieveActiva ? "block" : "none";
+  }
+}
+
+/* ===== NAVEGACIÓN ENTRE INICIO, TIENDA Y ÁRBOL NAVIDEÑO ===== */
 function mostrarTienda() {
   const inicio = document.getElementById("seccionInicio");
+  const arbol = document.getElementById("vistaArbolNavidad");
   const tienda = document.getElementById("vistaTienda");
   if (inicio) inicio.style.display = "none";
+  if (arbol) arbol.style.display = "none";
   if (tienda) {
     tienda.style.display = "flex";
     filtrarProductos();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  actualizarEstadoNieve();
 }
 
 function mostrarInicio() {
-  const inicio = document.getElementById("seccionInicio");
   const tienda = document.getElementById("vistaTienda");
+  const arbol = document.getElementById("vistaArbolNavidad");
+  const inicio = document.getElementById("seccionInicio");
   if (tienda) tienda.style.display = "none";
+  if (arbol) arbol.style.display = "none";
   if (inicio) {
     inicio.style.display = "flex";
     window.dispatchEvent(new Event("resize"));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  actualizarEstadoNieve();
+}
+
+function mostrarArbolNavidad() {
+  const inicio = document.getElementById("seccionInicio");
+  const tienda = document.getElementById("vistaTienda");
+  const arbol = document.getElementById("vistaArbolNavidad");
+  if (inicio) inicio.style.display = "none";
+  if (tienda) tienda.style.display = "none";
+  if (arbol) {
+    arbol.style.display = "flex";
+    renderizarArbolSeguidores();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  actualizarEstadoNieve();
 }
 
 /* ===== MODO DÍA / NOCHE Y SLIDER AMANECER MORADO ===== */
@@ -206,6 +276,7 @@ function filtrarCategoria(categoria, boton) {
   if (boton && boton.classList) {
     boton.classList.add("categorias__boton--activa");
   }
+  mostrarTienda();
   filtrarProductos();
 }
 
@@ -258,7 +329,7 @@ function agregarDesdeModal() {
   }
 }
 
-/* ===== CARRITO CORREGIDO ===== */
+/* ===== CARRITO ===== */
 function agregarAlCarrito(id) {
   const producto = productos.find((p) => String(p.id) === String(id));
   if (!producto) return;
@@ -375,7 +446,6 @@ function cerrarModalAdmin() {
   document.getElementById("modalAdmin").classList.remove("ventana--activa");
 }
 
-/* ===== ARRASTRAR / SUBIR IMAGEN DESDE PC O DISPOSITIVO ===== */
 function configurarDropzoneAdmin() {
   const dropzone = document.getElementById("dropzoneImagen");
   const inputArchivo = document.getElementById("prodImagenArchivo");
@@ -456,7 +526,6 @@ function configurarDropzoneAdmin() {
   });
 }
 
-/* ===== ACCIONES ADMIN LOCALES CON RESPALDO SEGURO ===== */
 function alternarAgotadoLocal(idProducto) {
   const producto = productos.find((p) => String(p.id) === String(idProducto));
   if (!producto) return;
@@ -476,7 +545,6 @@ function eliminarProductoLocal(idProducto) {
 window.alternarAgotadoLocal = alternarAgotadoLocal;
 window.eliminarProductoLocal = eliminarProductoLocal;
 
-/* ===== LISTA ADMIN: AGOTADO Y ELIMINAR ===== */
 function renderizarListaAdmin() {
   const contenedor = document.getElementById("listaAdminProductos");
   if (!contenedor) return;
@@ -556,16 +624,150 @@ if (typeof window.eliminarProductoFirebase !== "function") {
   window.eliminarProductoFirebase = eliminarProductoLocal;
 }
 
-/* ===== ANIMACIÓN DE ESTRELLAS (PORTADA HARU STORE) ===== */
-(function iniciarEstrellasHaru() {
-  const canvas = document.getElementById("canvasEstrellas");
+/* ===== ÁRBOL NAVIDEÑO DE SEGUIDORES ===== */
+const CLAVE_ESFERAS = "haruEsferasNavidad_v1";
+
+function escapeHtml(texto) {
+  return String(texto)
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """);
+}
+
+function obtenerEsferasSeguidores() {
+  try {
+    const guardadas = JSON.parse(localStorage.getItem(CLAVE_ESFERAS) || "null");
+    if (Array.isArray(guardadas) && guardadas.length) return guardadas;
+  } catch (_) {}
+
+  const iniciales = SEGUIDORES_INICIALES.map((nombre, i) => ({
+    id: i + 1,
+    nombre,
+    color: PALETA_ESFERAS[i % PALETA_ESFERAS.length]
+  }));
+  guardarEsferasSeguidores(iniciales);
+  return iniciales;
+}
+
+function guardarEsferasSeguidores(lista) {
+  localStorage.setItem(CLAVE_ESFERAS, JSON.stringify(lista));
+}
+
+function agregarEsferaSeguidor() {
+  const input = document.getElementById("nombreSeguidor");
+  const selectColor = document.getElementById("colorEsfera");
+  const nombre = (input?.value || "").trim();
+  if (!nombre) return;
+
+  const lista = obtenerEsferasSeguidores();
+  lista.push({
+    id: Date.now(),
+    nombre,
+    color: selectColor?.value || "#55FF77"
+  });
+  guardarEsferasSeguidores(lista);
+  if (input) input.value = "";
+  renderizarArbolSeguidores();
+}
+
+function eliminarEsferaSeguidor(id) {
+  const lista = obtenerEsferasSeguidores().filter((item) => item.id !== id);
+  guardarEsferasSeguidores(lista);
+  renderizarArbolSeguidores();
+}
+
+function renderizarArbolSeguidores() {
+  const copa = document.getElementById("copaArbol");
+  const listaEl = document.getElementById("listaEsferasSeguidores");
+  const totalEl = document.getElementById("totalEsferasArbol");
+  if (!copa || !listaEl) return;
+
+  const lista = obtenerEsferasSeguidores();
+  if (totalEl) totalEl.textContent = lista.length;
+
+  copa.innerHTML = lista
+    .map(
+      (item) =>
+        `<span class="esfera-seguidor" style="--color-esfera: ${escapeHtml(item.color)};" title="${escapeHtml(item.nombre)}">${escapeHtml(item.nombre)}</span>`
+    )
+    .join("");
+
+  listaEl.innerHTML = lista
+    .map(
+      (item) => `
+        <div class="arbol-navidad__item">
+          <span>${escapeHtml(item.nombre)}</span>
+          <button type="button" class="boton boton--peligro" onclick="eliminarEsferaSeguidor(${item.id})">✕</button>
+        </div>
+      `
+    )
+    .join("");
+}
+
+/* ===== LLUVIA DE NIEVE (ACTIVA FUERA DE #seccionInicio) ===== */
+(function iniciarNieveHaru() {
+  const canvas = document.getElementById("canvasNieve");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
 
   let ancho = 0;
   let alto = 0;
+  const copos = Array.from({ length: 95 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: 1.2 + Math.random() * 2.6,
+    vy: 0.7 + Math.random() * 1.5,
+    vx: (Math.random() - 0.5) * 0.7
+  }));
+
+  function redimensionar() {
+    ancho = canvas.width = window.innerWidth;
+    alto = canvas.height = window.innerHeight;
+  }
+
+  function animar() {
+    if (nieveActiva) {
+      ctx.clearRect(0, 0, ancho, alto);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      for (const c of copos) {
+        c.y += c.vy;
+        c.x += c.vx + Math.sin(c.y * 0.02) * 0.25;
+        if (c.y > alto) {
+          c.y = -8;
+          c.x = Math.random() * ancho;
+        }
+        if (c.x > ancho) c.x = 0;
+        if (c.x < 0) c.x = ancho;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(animar);
+  }
+
+  window.addEventListener("resize", redimensionar);
+  redimensionar();
+  requestAnimationFrame(animar);
+})();
+
+/* ===== ANIMACIÓN DE ESTRELLAS (PORTADA HARU STORE) ===== */
+let estrellasHaruIniciadas = false;
+
+function iniciarEstrellasHaru() {
+  if (estrellasHaruIniciadas) return;
+  const canvas = document.getElementById("canvasEstrellas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  estrellasHaruIniciadas = true;
+
+  let ancho = 0;
+  let alto = 0;
   let estrellas = [];
-  const CANTIDAD_ESTRELLAS = 140;
+  const CANTIDAD_ESTRELLAS = 160;
 
   function redimensionar() {
     const rect = canvas.parentElement?.getBoundingClientRect();
@@ -587,10 +789,10 @@ if (typeof window.eliminarProductoFirebase !== "function") {
       y: cy + Math.sin(angulo) * distancia,
       vx: Math.cos(angulo),
       vy: Math.sin(angulo),
-      velocidad: 0.35 + Math.random() * 1.4,
-      tamano: 0.8 + Math.random() * 1.8,
+      velocidad: 0.9 + Math.random() * 2.2,
+      tamano: 1.2 + Math.random() * 2.0,
       brillo: Math.random(),
-      esVerde: Math.random() < 0.18
+      esVerde: Math.random() < 0.22
     };
   }
 
@@ -611,29 +813,29 @@ if (typeof window.eliminarProductoFirebase !== "function") {
       for (const s of estrellas) {
         s.x += s.vx * s.velocidad;
         s.y += s.vy * s.velocidad;
-        s.velocidad *= 1.008;
-        s.brillo += 0.03;
+        s.velocidad *= 1.012;
+        s.brillo += 0.04;
 
-        const colaX = s.x - s.vx * (s.velocidad * 7);
-        const colaY = s.y - s.vy * (s.velocidad * 7);
-        const alfa = 0.45 + Math.sin(s.brillo) * 0.35;
+        const colaX = s.x - s.vx * (s.velocidad * 9);
+        const colaY = s.y - s.vy * (s.velocidad * 9);
+        const alfa = 0.7 + Math.sin(s.brillo) * 0.3;
 
         ctx.beginPath();
         ctx.moveTo(colaX, colaY);
         ctx.lineTo(s.x, s.y);
         ctx.strokeStyle = s.esVerde
-          ? `rgba(85, 255, 119, ${Math.max(0.15, alfa)})`
-          : `rgba(225, 240, 255, ${Math.max(0.2, alfa)})`;
+          ? `rgba(85, 255, 119, ${alfa})`
+          : `rgba(255, 255, 255, ${alfa})`;
         ctx.lineWidth = s.tamano;
         ctx.stroke();
 
         if (s.x < -40 || s.x > ancho + 40 || s.y < -40 || s.y > alto + 40) {
           const angulo = Math.random() * Math.PI * 2;
-          s.x = cx + Math.cos(angulo) * 12;
-          s.y = cy + Math.sin(angulo) * 12;
+          s.x = cx + Math.cos(angulo) * 10;
+          s.y = cy + Math.sin(angulo) * 10;
           s.vx = Math.cos(angulo);
           s.vy = Math.sin(angulo);
-          s.velocidad = 0.3 + Math.random() * 0.8;
+          s.velocidad = 0.8 + Math.random() * 1.4;
         }
       }
     }
@@ -644,6 +846,6 @@ if (typeof window.eliminarProductoFirebase !== "function") {
   window.addEventListener("resize", redimensionar);
   inicializar();
   requestAnimationFrame(animar);
-})();
+}
 
 renderizarProductos(productos);
