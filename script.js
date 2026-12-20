@@ -60,6 +60,7 @@ let categoriaActual = "all";
 let productoSeleccionado = null;
 let reproduciendoMusica = false;
 let nieveActiva = false;
+let appInicializada = false;
 window.imagenSubidaBase64 = "";
 const NUMERO_WHATSAPP = "59176296033";
 window.NUMERO_WHATSAPP = NUMERO_WHATSAPP;
@@ -102,11 +103,18 @@ const SEGUIDORES_INICIALES = [
 
 const PALETA_ESFERAS = ["#55FF77", "#ff4d8d", "#7df9ff", "#ffd166", "#c084fc"];
 
-window.addEventListener("load", () => {
+function ocultarPantallaCarga() {
   const cargador = document.getElementById("pantallaCarga");
   if (cargador) {
     cargador.style.display = "none";
   }
+}
+
+function inicializarAppHaru() {
+  ocultarPantallaCarga();
+  if (appInicializada) return;
+  appInicializada = true;
+
   aplicarTemaGuardado();
   configurarDropzoneAdmin();
   configurarSliderAmanecer();
@@ -115,7 +123,11 @@ window.addEventListener("load", () => {
   renderizarArbolSeguidores();
   iniciarEstrellasHaru();
   actualizarEstadoNieve();
-});
+}
+
+document.addEventListener("DOMContentLoaded", inicializarAppHaru);
+window.addEventListener("load", inicializarAppHaru);
+setTimeout(ocultarPantallaCarga, 2000);
 
 function actualizarEstadoNieve() {
   const inicio = document.getElementById("seccionInicio");
@@ -710,6 +722,7 @@ function renderizarArbolSeguidores() {
   const canvas = document.getElementById("canvasNieve");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
   let ancho = 0;
   let alto = 0;
