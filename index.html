@@ -78,6 +78,7 @@
       <div class="inicio-synthwave__escenario" id="escenarioAmanecer">
         <img src="img/fondo-synthwave.avif" alt="Paisaje retro Haru Store" class="inicio-synthwave__imagen">
         <div class="inicio-synthwave__cielo" id="cieloAmanecer"></div>
+        <canvas id="canvasEstrellas" aria-hidden="true"></canvas>
 
         <div class="inicio-synthwave__contenido">
           <span class="inicio-synthwave__etiqueta">~ あ [ BIENVENIDO A ] あ ~</span>
@@ -214,7 +215,7 @@
       <div class="carrito__pie">
         <div class="carrito__total">
           <span>Total:</span>
-          <span id="totalCarrito">$0.00</span>
+          <span id="totalCarrito">Bs. 0.00</span>
         </div>
         <button type="button" class="boton boton--whatsapp boton--ancho-completo" onclick="enviarPedidoWhatsApp()">
           Enviar pedido por WhatsApp
@@ -235,7 +236,7 @@
         <img id="imagenModal" src="" alt="Producto" class="ventana__imagen">
         <div class="ventana__detalles">
           <p id="descripcionModal" class="ventana__descripcion"></p>
-          <div class="ventana__precio" id="precioModal">$0.00</div>
+          <div class="ventana__precio" id="precioModal">Bs. 0.00</div>
           <button type="button" id="btnAgregarModal" class="boton boton--terminal boton--ancho-completo" onclick="agregarDesdeModal()">
             Agregar al Carrito
           </button>
@@ -264,7 +265,7 @@
 
         <h3 class="bloque-lateral__titulo">Agregar producto</h3>
         <input type="text" id="prodNombre" placeholder="Nombre (ej. ~ Haru Oso Menta ~)" class="formulario-admin__entrada">
-        <input type="number" id="prodPrecio" step="0.01" placeholder="Precio (ej. 19.99)" class="formulario-admin__entrada">
+        <input type="number" id="prodPrecio" step="0.01" placeholder="Precio en Bs. (ej. 80.00)" class="formulario-admin__entrada">
         <select id="prodCategoria" class="formulario-admin__entrada">
           <option value="videojuegos">Peluches de videojuegos</option>
           <option value="llaveros">Llaveros</option>
