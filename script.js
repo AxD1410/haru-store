@@ -54,6 +54,7 @@ const productos = [
     agotado: false
   }
 ];
+window.productos = productos;
 
 let carrito = [];
 let categoriaActual = "all";
@@ -67,39 +68,8 @@ window.NUMERO_WHATSAPP = NUMERO_WHATSAPP;
 
 const formatearBs = (valor) => `Bs. ${Number(valor || 0).toFixed(2)}`;
 
-const SEGUIDORES_INICIALES = [
-  "peludita_traviesa",
-  "☆ 𝐤𝐞𝐢𝐥𝐲 ּ ָ༉",
-  "゛𓏻꒰ঌ﹕ 𝘕𝘰𝘦.",
-  "Verity_lover",
-  "Samanta 🦋🌹",
-  "@Abigail_",
-  "МИКЕЛИܔ",
-  "___pursuer___",
-  "Rosisela Mamani Linares",
-  "꧁♡🌸桜の女の子🌸꧂",
-  "Mayra ☕",
-  "Vikthoriae",
-  "sara_aguilarH",
-  "🥞ᩙᰰꘕ kenny.exe_ez",
-  "Glax",
-  "alex_Zientificlly%π",
-  "aylen abril mamani",
-  "Marche",
-  "ဗ Bendy Reels ဗ",
-  "☀️✨️👓《JØSE》🎧✨️☀️",
-  "Marinette Dupain-Cheng (uwu)",
-  "🐞🥠 alouettedor",
-  "Ale.alejandraִ ࣪𖤐.ᐟ",
-  "bugaboo 🐞",
-  "~*€©€©*~",
-  "Just me ? :]",
-  "The Crawler",
-  "405",
-  "alba🐞🥕",
-  "Benjamina Camaya Mascaya",
-  "victoria sharon"
-];
+const AVATAR_HARU_DEFECTO =
+  "https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=200&auto=format&fit=crop";
 
 const PALETA_ESFERAS = ["#55FF77", "#ff4d8d", "#7df9ff", "#ffd166", "#c084fc"];
 
@@ -127,7 +97,7 @@ function inicializarAppHaru() {
 
 document.addEventListener("DOMContentLoaded", inicializarAppHaru);
 window.addEventListener("load", inicializarAppHaru);
-setTimeout(ocultarPantallaCarga, 2000);
+setTimeout(ocultarPantallaCarga, 1500);
 
 function actualizarEstadoNieve() {
   const inicio = document.getElementById("seccionInicio");
@@ -305,6 +275,7 @@ function filtrarProductos() {
 
   renderizarProductos(filtrados);
 }
+window.filtrarProductos = filtrarProductos;
 
 /* ===== MODAL DE PRODUCTO ===== */
 function abrirModalProducto(id) {
@@ -582,6 +553,7 @@ function renderizarListaAdmin() {
     })
     .join("");
 }
+window.renderizarListaAdmin = renderizarListaAdmin;
 
 if (typeof window.iniciarSesionAdmin !== "function") {
   window.iniciarSesionAdmin = function () {
@@ -636,7 +608,7 @@ if (typeof window.eliminarProductoFirebase !== "function") {
   window.eliminarProductoFirebase = eliminarProductoLocal;
 }
 
-/* ===== ÁRBOL NAVIDEÑO DE SEGUIDORES ===== */
+/* ===== ÁRBOL NAVIDEÑO CON ESFERAS DE FOTO ===== */
 const CLAVE_ESFERAS = "haruEsferasNavidad_v1";
 
 function escapeHtml(texto) {
@@ -650,37 +622,67 @@ function escapeHtml(texto) {
 function obtenerEsferasSeguidores() {
   try {
     const guardadas = JSON.parse(localStorage.getItem(CLAVE_ESFERAS) || "null");
-    if (Array.isArray(guardadas) && guardadas.length) return guardadas;
+    if (Array.isArray(guardadas)) return guardadas;
   } catch (_) {}
 
-  const iniciales = SEGUIDORES_INICIALES.map((nombre, i) => ({
-    id: i + 1,
-    nombre,
-    color: PALETA_ESFERAS[i % PALETA_ESFERAS.length]
-  }));
+  const iniciales = [
+    { id: 1, nombre: "Haru Store", foto: AVATAR_HARU_DEFECTO, color: PALETA_ESFERAS[0] }
+  ];
   guardarEsferasSeguidores(iniciales);
   return iniciales;
 }
 
 function guardarEsferasSeguidores(lista) {
-  localStorage.setItem(CLAVE_ESFERAS, JSON.stringify(lista));
+  try {
+    localStorage.setItem(CLAVE_ESFERAS, JSON.stringify(lista));
+  } catch (e) {
+    alert("Se llenó el espacio de almacenamiento local del navegador. Intenta eliminar alguna esfera o usar fotos más ligeras.");
+  }
+}
+
+function comprimirAvatarSeguidor(archivo, callback) {
+  if (!archivo || !archivo.type.startsWith("image/")) {
+    callback(AVATAR_HARU_DEFECTO);
+    return;
+  }
+  const lector = new FileReader();
+  lector.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const size = 128;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const lado = Math.min(img.width, img.height);
+      const sx = (img.width - lado) / 2;
+      const sy = (img.height - lado) / 2;
+      ctx.drawImage(img, sx, sy, lado, lado, 0, 0, size, size);
+      callback(canvas.toDataURL("image/webp", 0.78));
+    };
+    img.onerror = () => callback(AVATAR_HARU_DEFECTO);
+    img.src = ev.target.result;
+  };
+  lector.readAsDataURL(archivo);
 }
 
 function agregarEsferaSeguidor() {
-  const input = document.getElementById("nombreSeguidor");
+  const inputNombre = document.getElementById("nombreSeguidor");
+  const inputFoto = document.getElementById("fotoSeguidorArchivo");
   const selectColor = document.getElementById("colorEsfera");
-  const nombre = (input?.value || "").trim();
-  if (!nombre) return;
 
-  const lista = obtenerEsferasSeguidores();
-  lista.push({
-    id: Date.now(),
-    nombre,
-    color: selectColor?.value || "#55FF77"
+  const nombre = (inputNombre?.value || "").trim() || "Seguidor Haru";
+  const color = selectColor?.value || "#55FF77";
+  const archivo = inputFoto?.files?.[0];
+
+  comprimirAvatarSeguidor(archivo, (foto) => {
+    const lista = obtenerEsferasSeguidores();
+    lista.push({ id: Date.now(), nombre, foto, color });
+    guardarEsferasSeguidores(lista);
+    if (inputNombre) inputNombre.value = "";
+    if (inputFoto) inputFoto.value = "";
+    renderizarArbolSeguidores();
   });
-  guardarEsferasSeguidores(lista);
-  if (input) input.value = "";
-  renderizarArbolSeguidores();
 }
 
 function eliminarEsferaSeguidor(id) {
@@ -699,17 +701,33 @@ function renderizarArbolSeguidores() {
   if (totalEl) totalEl.textContent = lista.length;
 
   copa.innerHTML = lista
-    .map(
-      (item) =>
-        `<span class="esfera-seguidor" style="--color-esfera: ${escapeHtml(item.color)};" title="${escapeHtml(item.nombre)}">${escapeHtml(item.nombre)}</span>`
-    )
+    .map((item) => {
+      const foto = escapeHtml(item.foto || AVATAR_HARU_DEFECTO);
+      const nombre = escapeHtml(item.nombre || "Seguidor");
+      const color = escapeHtml(item.color || "#55FF77");
+      const nombreSeguroJs = nombre.replace(/'/g, "'");
+      return `
+        <button
+          type="button"
+          class="esfera-seguidor"
+          style="--color-esfera: ${color};"
+          title="${nombre}"
+          onclick="alert('${nombreSeguroJs}')"
+        >
+          <img src="${foto}" alt="${nombre}">
+        </button>
+      `;
+    })
     .join("");
 
   listaEl.innerHTML = lista
     .map(
       (item) => `
         <div class="arbol-navidad__item">
-          <span>${escapeHtml(item.nombre)}</span>
+          <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <img src="${escapeHtml(item.foto || AVATAR_HARU_DEFECTO)}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.nombre)}</span>
+          </span>
           <button type="button" class="boton boton--peligro" onclick="eliminarEsferaSeguidor(${item.id})">✕</button>
         </div>
       `
