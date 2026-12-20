@@ -63,6 +63,8 @@ window.imagenSubidaBase64 = "";
 const NUMERO_WHATSAPP = "59176296033";
 window.NUMERO_WHATSAPP = NUMERO_WHATSAPP;
 
+const formatearBs = (valor) => `Bs. ${Number(valor || 0).toFixed(2)}`;
+
 window.addEventListener("load", () => {
   const cargador = document.getElementById("pantallaCarga");
   if (cargador) {
@@ -93,6 +95,7 @@ function mostrarInicio() {
   if (tienda) tienda.style.display = "none";
   if (inicio) {
     inicio.style.display = "flex";
+    window.dispatchEvent(new Event("resize"));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
@@ -183,7 +186,7 @@ function renderizarProductos(lista) {
         <h3 class="tarjeta-producto__nombre" onclick="abrirModalProducto(${idSeguro})">${producto.nombre}</h3>
         <p class="tarjeta-producto__descripcion">${producto.descripcion}</p>
         <div class="tarjeta-producto__pie">
-          <span class="tarjeta-producto__precio">Bs. ${Number(producto.precio).toFixed(2)}</span>
+          <span class="tarjeta-producto__precio">${formatearBs(producto.precio)}</span>
           ${
             estaAgotado
               ? `<button type="button" class="boton boton--agotado" disabled>Agotado</button>`
@@ -228,7 +231,7 @@ function abrirModalProducto(id) {
   document.getElementById("tituloModal").textContent = productoSeleccionado.nombre;
   document.getElementById("imagenModal").src = productoSeleccionado.imagen;
   document.getElementById("descripcionModal").textContent = productoSeleccionado.descripcion;
-  document.getElementById("precioModal").textContent = `Bs. ${Number(productoSeleccionado.precio).toFixed(2)}`;
+  document.getElementById("precioModal").textContent = formatearBs(productoSeleccionado.precio);
 
   const btnAgregar = document.getElementById("btnAgregarModal");
   if (btnAgregar) {
@@ -316,7 +319,7 @@ function actualizarInterfazCarrito() {
       <div class="carrito__elemento">
         <div>
           <div class="carrito__titulo-elemento">${elemento.nombre}</div>
-          <div class="carrito__precio-elemento">Bs. ${subtotal.toFixed(2)}</div>
+          <div class="carrito__precio-elemento">${formatearBs(subtotal)}</div>
         </div>
         <div class="carrito__controles">
           <button type="button" class="boton" onclick="cambiarCantidadCarrito(${indice}, -1)">−</button>
@@ -329,7 +332,7 @@ function actualizarInterfazCarrito() {
   });
 
   contador.textContent = cantidadTotal;
-  totalElemento.textContent = `Bs. ${total.toFixed(2)}`;
+  totalElemento.textContent = formatearBs(total);
 }
 
 function alternarCarrito() {
@@ -348,10 +351,10 @@ function enviarPedidoWhatsApp() {
   carrito.forEach((elemento, i) => {
     const subtotal = Number(elemento.precio) * elemento.cantidad;
     total += subtotal;
-    mensaje += `${i + 1}. ${elemento.nombre} (x${elemento.cantidad}) - Bs. ${subtotal.toFixed(2)}\n`;
+    mensaje += `${i + 1}. ${elemento.nombre} (x${elemento.cantidad}) - ${formatearBs(subtotal)}\n`;
   });
 
-  mensaje += `\nTotal: Bs. ${total.toFixed(2)}`;
+  mensaje += `\nTotal: ${formatearBs(total)}`;
   const urlWhatsApp = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
   window.open(urlWhatsApp, "_blank", "noopener,noreferrer");
 }
@@ -552,5 +555,95 @@ if (typeof window.alternarAgotadoFirebase !== "function") {
 if (typeof window.eliminarProductoFirebase !== "function") {
   window.eliminarProductoFirebase = eliminarProductoLocal;
 }
+
+/* ===== ANIMACIÓN DE ESTRELLAS (PORTADA HARU STORE) ===== */
+(function iniciarEstrellasHaru() {
+  const canvas = document.getElementById("canvasEstrellas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  let ancho = 0;
+  let alto = 0;
+  let estrellas = [];
+  const CANTIDAD_ESTRELLAS = 140;
+
+  function redimensionar() {
+    const rect = canvas.parentElement?.getBoundingClientRect();
+    ancho = Math.max(1, Math.floor(rect?.width || window.innerWidth));
+    alto = Math.max(1, Math.floor(rect?.height || window.innerHeight));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = ancho * dpr;
+    canvas.height = alto * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function crearEstrella() {
+    const cx = ancho * 0.5;
+    const cy = alto * 0.34;
+    const angulo = Math.random() * Math.PI * 2;
+    const distancia = Math.random() * Math.max(ancho, alto) * 0.45;
+    return {
+      x: cx + Math.cos(angulo) * distancia,
+      y: cy + Math.sin(angulo) * distancia,
+      vx: Math.cos(angulo),
+      vy: Math.sin(angulo),
+      velocidad: 0.35 + Math.random() * 1.4,
+      tamano: 0.8 + Math.random() * 1.8,
+      brillo: Math.random(),
+      esVerde: Math.random() < 0.18
+    };
+  }
+
+  function inicializar() {
+    redimensionar();
+    estrellas = Array.from({ length: CANTIDAD_ESTRELLAS }, crearEstrella);
+  }
+
+  function animar() {
+    const inicio = document.getElementById("seccionInicio");
+    const visible = !inicio || getComputedStyle(inicio).display !== "none";
+
+    if (visible) {
+      ctx.clearRect(0, 0, ancho, alto);
+      const cx = ancho * 0.5;
+      const cy = alto * 0.34;
+
+      for (const s of estrellas) {
+        s.x += s.vx * s.velocidad;
+        s.y += s.vy * s.velocidad;
+        s.velocidad *= 1.008;
+        s.brillo += 0.03;
+
+        const colaX = s.x - s.vx * (s.velocidad * 7);
+        const colaY = s.y - s.vy * (s.velocidad * 7);
+        const alfa = 0.45 + Math.sin(s.brillo) * 0.35;
+
+        ctx.beginPath();
+        ctx.moveTo(colaX, colaY);
+        ctx.lineTo(s.x, s.y);
+        ctx.strokeStyle = s.esVerde
+          ? `rgba(85, 255, 119, ${Math.max(0.15, alfa)})`
+          : `rgba(225, 240, 255, ${Math.max(0.2, alfa)})`;
+        ctx.lineWidth = s.tamano;
+        ctx.stroke();
+
+        if (s.x < -40 || s.x > ancho + 40 || s.y < -40 || s.y > alto + 40) {
+          const angulo = Math.random() * Math.PI * 2;
+          s.x = cx + Math.cos(angulo) * 12;
+          s.y = cy + Math.sin(angulo) * 12;
+          s.vx = Math.cos(angulo);
+          s.vy = Math.sin(angulo);
+          s.velocidad = 0.3 + Math.random() * 0.8;
+        }
+      }
+    }
+
+    requestAnimationFrame(animar);
+  }
+
+  window.addEventListener("resize", redimensionar);
+  inicializar();
+  requestAnimationFrame(animar);
+})();
 
 renderizarProductos(productos);
