@@ -204,12 +204,12 @@
       </main>
     </div>
 
-    <!-- APARTADO ÁRBOL NAVIDEÑO DE SEGUIDORES -->
+    <!-- APARTADO ÁRBOL NAVIDEÑO CON ESFERAS DE FOTO -->
     <section class="arbol-navidad" id="vistaArbolNavidad" style="display: none;">
       <div class="arbol-navidad__cabecera">
         <div>
           <h2 class="arbol-navidad__titulo">🎄 Árbol Navideño de Haru Store</h2>
-          <p class="arbol-navidad__subtitulo">Esferas con los nombres de nuestros seguidores y amigos</p>
+          <p class="arbol-navidad__subtitulo">Esferas con las fotos de nuestros seguidores y amigos</p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="button" class="boton" onclick="mostrarTienda()">← Volver al catálogo</button>
@@ -230,8 +230,9 @@
         </div>
 
         <div class="bloque-lateral arbol-navidad__panel">
-          <h3 class="bloque-lateral__titulo">Agregar esfera de seguidor</h3>
-          <input type="text" id="nombreSeguidor" class="formulario-admin__entrada" placeholder="Nombre o @usuario">
+          <h3 class="bloque-lateral__titulo">Agregar esfera con foto</h3>
+          <input type="text" id="nombreSeguidor" class="formulario-admin__entrada" placeholder="Nombre o @usuario (tooltip)">
+          <input type="file" id="fotoSeguidorArchivo" accept="image/*" class="formulario-admin__entrada">
           <select id="colorEsfera" class="formulario-admin__entrada">
             <option value="#55FF77">Verde Haru</option>
             <option value="#ff4d8d">Rosa neón</option>
@@ -240,7 +241,7 @@
             <option value="#c084fc">Morado</option>
           </select>
           <button type="button" class="boton boton--ancho-completo" onclick="agregarEsferaSeguidor()">
-            Colgar esfera
+            Colgar esfera con foto
           </button>
 
           <h3 class="bloque-lateral__titulo" style="margin-top: 14px;">
@@ -341,6 +342,8 @@
     </div>
   </div>
 
+  <script src="script.js"></script>
+
   <!-- Integración de Firebase (Auth y Firestore) en español -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -364,20 +367,20 @@
     async function cargarProductosNube() {
       try {
         const instantanea = await getDocs(collection(baseDatos, "productos"));
-        if (!instantanea.empty) {
+        if (!instantanea.empty && Array.isArray(window.productos)) {
           const productosNube = instantanea.docs.map((documento) => ({
             id: documento.id,
             agotado: false,
             ...documento.data()
           }));
-          productos.length = 0;
-          productos.push(...productosNube);
+          window.productos.length = 0;
+          window.productos.push(...productosNube);
         }
       } catch (error) {
         console.error("Error al cargar productos desde Firebase:", error);
       }
-      filtrarProductos();
-      if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
+      if (typeof window.filtrarProductos === "function") window.filtrarProductos();
+      if (typeof window.renderizarListaAdmin === "function") window.renderizarListaAdmin();
     }
 
     window.iniciarSesionAdmin = async function () {
@@ -409,9 +412,9 @@
       const nuevoProducto = { nombre, precio, categoria, imagen, descripcion, agotado: false };
       try {
         const referenciaDoc = await addDoc(collection(baseDatos, "productos"), nuevoProducto);
-        productos.push({ id: referenciaDoc.id, ...nuevoProducto });
-        filtrarProductos();
-        if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
+        window.productos.push({ id: referenciaDoc.id, ...nuevoProducto });
+        if (typeof window.filtrarProductos === "function") window.filtrarProductos();
+        if (typeof window.renderizarListaAdmin === "function") window.renderizarListaAdmin();
 
         document.getElementById("prodNombre").value = "";
         document.getElementById("prodPrecio").value = "";
@@ -429,14 +432,14 @@
     };
 
     window.alternarAgotadoFirebase = async function (idProducto) {
-      const producto = productos.find((p) => String(p.id) === String(idProducto));
+      const producto = window.productos.find((p) => String(p.id) === String(idProducto));
       if (!producto) return;
       const nuevoEstado = !producto.agotado;
       try {
         await updateDoc(doc(baseDatos, "productos", String(idProducto)), { agotado: nuevoEstado });
         producto.agotado = nuevoEstado;
-        filtrarProductos();
-        if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
+        if (typeof window.filtrarProductos === "function") window.filtrarProductos();
+        if (typeof window.renderizarListaAdmin === "function") window.renderizarListaAdmin();
       } catch (error) {
         console.warn("Actualizando estado en vista local:", error);
         if (typeof window.alternarAgotadoLocal === "function") {
@@ -449,10 +452,10 @@
       if (!confirm("¿Seguro que deseas eliminar este producto permanentemente?")) return;
       try {
         await deleteDoc(doc(baseDatos, "productos", String(idProducto)));
-        const indice = productos.findIndex((p) => String(p.id) === String(idProducto));
-        if (indice !== -1) productos.splice(indice, 1);
-        filtrarProductos();
-        if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
+        const indice = window.productos.findIndex((p) => String(p.id) === String(idProducto));
+        if (indice !== -1) window.productos.splice(indice, 1);
+        if (typeof window.filtrarProductos === "function") window.filtrarProductos();
+        if (typeof window.renderizarListaAdmin === "function") window.renderizarListaAdmin();
       } catch (error) {
         console.warn("Eliminando producto en vista local:", error);
         if (typeof window.eliminarProductoLocal === "function") {
@@ -467,7 +470,7 @@
       if (usuario) {
         formularioAdmin.style.display = "none";
         panelAdmin.style.display = "block";
-        if (typeof renderizarListaAdmin === "function") renderizarListaAdmin();
+        if (typeof window.renderizarListaAdmin === "function") window.renderizarListaAdmin();
       } else {
         formularioAdmin.style.display = "block";
         panelAdmin.style.display = "none";
@@ -477,6 +480,16 @@
     cargarProductosNube();
   </script>
 
-  <script src="script.js"></script>
+  <script>
+    (function destrabarPantallaCarga() {
+      const ocultar = () => {
+        const el = document.getElementById("pantallaCarga");
+        if (el) el.style.display = "none";
+      };
+      document.addEventListener("DOMContentLoaded", ocultar);
+      window.addEventListener("load", ocultar);
+      setTimeout(ocultar, 1500);
+    })();
+  </script>
 </body>
 </html>
