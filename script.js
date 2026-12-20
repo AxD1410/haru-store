@@ -611,14 +611,6 @@ if (typeof window.eliminarProductoFirebase !== "function") {
 /* ===== ÁRBOL NAVIDEÑO CON ESFERAS DE FOTO ===== */
 const CLAVE_ESFERAS = "haruEsferasNavidad_v1";
 
-function escapeHtml(texto) {
-  return String(texto)
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """);
-}
-
 function obtenerEsferasSeguidores() {
   try {
     const guardadas = JSON.parse(localStorage.getItem(CLAVE_ESFERAS) || "null");
@@ -635,7 +627,7 @@ function obtenerEsferasSeguidores() {
 function guardarEsferasSeguidores(lista) {
   try {
     localStorage.setItem(CLAVE_ESFERAS, JSON.stringify(lista));
-  } catch (e) {
+  } catch (_) {
     alert("Se llenó el espacio de almacenamiento local del navegador. Intenta eliminar alguna esfera o usar fotos más ligeras.");
   }
 }
@@ -700,39 +692,54 @@ function renderizarArbolSeguidores() {
   const lista = obtenerEsferasSeguidores();
   if (totalEl) totalEl.textContent = lista.length;
 
-  copa.innerHTML = lista
-    .map((item) => {
-      const foto = escapeHtml(item.foto || AVATAR_HARU_DEFECTO);
-      const nombre = escapeHtml(item.nombre || "Seguidor");
-      const color = escapeHtml(item.color || "#55FF77");
-      const nombreSeguroJs = nombre.replace(/'/g, "'");
-      return `
-        <button
-          type="button"
-          class="esfera-seguidor"
-          style="--color-esfera: ${color};"
-          title="${nombre}"
-          onclick="alert('${nombreSeguroJs}')"
-        >
-          <img src="${foto}" alt="${nombre}">
-        </button>
-      `;
-    })
-    .join("");
+  copa.innerHTML = "";
+  lista.forEach((item) => {
+    const foto = item.foto || AVATAR_HARU_DEFECTO;
+    const nombre = item.nombre || "Seguidor";
+    const color = item.color || "#55FF77";
 
-  listaEl.innerHTML = lista
-    .map(
-      (item) => `
-        <div class="arbol-navidad__item">
-          <span style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <img src="${escapeHtml(item.foto || AVATAR_HARU_DEFECTO)}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.nombre)}</span>
-          </span>
-          <button type="button" class="boton boton--peligro" onclick="eliminarEsferaSeguidor(${item.id})">✕</button>
-        </div>
-      `
-    )
-    .join("");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "esfera-seguidor";
+    btn.style.setProperty("--color-esfera", color);
+    btn.title = nombre;
+    btn.addEventListener("click", () => alert(nombre));
+
+    const img = document.createElement("img");
+    img.src = foto;
+    img.alt = nombre;
+
+    btn.appendChild(img);
+    copa.appendChild(btn);
+  });
+
+  listaEl.innerHTML = "";
+  lista.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "arbol-navidad__item";
+
+    const left = document.createElement("span");
+    left.style.cssText = "display:flex;align-items:center;gap:8px;min-width:0;";
+
+    const img = document.createElement("img");
+    img.src = item.foto || AVATAR_HARU_DEFECTO;
+    img.alt = "";
+    img.style.cssText = "width:26px;height:26px;border-radius:50%;object-fit:cover;";
+
+    const label = document.createElement("span");
+    label.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+    label.textContent = item.nombre || "Seguidor";
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "boton boton--peligro";
+    delBtn.textContent = "✕";
+    delBtn.addEventListener("click", () => eliminarEsferaSeguidor(item.id));
+
+    left.append(img, label);
+    row.append(left, delBtn);
+    listaEl.appendChild(row);
+  });
 }
 
 /* ===== LLUVIA DE NIEVE (ACTIVA FUERA DE #seccionInicio) ===== */
