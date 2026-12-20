@@ -68,8 +68,7 @@ window.NUMERO_WHATSAPP = NUMERO_WHATSAPP;
 
 const formatearBs = (valor) => `Bs. ${Number(valor || 0).toFixed(2)}`;
 
-const AVATAR_HARU_DEFECTO =
-  "https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=200&auto=format&fit=crop";
+const AVATAR_HARU_DEFECTO = "img/estrella-haru.png";
 
 const PALETA_ESFERAS = ["#55FF77", "#ff4d8d", "#7df9ff", "#ffd166", "#c084fc"];
 
@@ -93,6 +92,7 @@ function inicializarAppHaru() {
   renderizarArbolSeguidores();
   iniciarEstrellasHaru();
   actualizarEstadoNieve();
+  asegurarEventosHaru();
 }
 
 document.addEventListener("DOMContentLoaded", inicializarAppHaru);
@@ -109,6 +109,7 @@ function actualizarEstadoNieve() {
   }
 }
 
+/* ===== NAVEGACIÓN ENTRE INICIO, TIENDA Y ÁRBOL NAVIDEÑO ===== */
 function mostrarTienda() {
   const inicio = document.getElementById("seccionInicio");
   const arbol = document.getElementById("vistaArbolNavidad");
@@ -122,6 +123,7 @@ function mostrarTienda() {
   }
   actualizarEstadoNieve();
 }
+window.mostrarTienda = mostrarTienda;
 
 function mostrarInicio() {
   const tienda = document.getElementById("vistaTienda");
@@ -136,6 +138,7 @@ function mostrarInicio() {
   }
   actualizarEstadoNieve();
 }
+window.mostrarInicio = mostrarInicio;
 
 function mostrarArbolNavidad() {
   const inicio = document.getElementById("seccionInicio");
@@ -150,7 +153,9 @@ function mostrarArbolNavidad() {
   }
   actualizarEstadoNieve();
 }
+window.mostrarArbolNavidad = mostrarArbolNavidad;
 
+/* ===== MODO DÍA / NOCHE Y SLIDER AMANECER MORADO ===== */
 function aplicarTemaGuardado() {
   const tema = localStorage.getItem("haruTema") || "dia";
   const esNoche = tema === "noche";
@@ -170,6 +175,7 @@ function alternarTema() {
     btnTema.textContent = esNoche ? "☀️ Día" : "🌙 Noche";
   }
 }
+window.alternarTema = alternarTema;
 
 function configurarSliderAmanecer() {
   const slider = document.getElementById("sliderAmanecer");
@@ -193,6 +199,7 @@ function configurarSliderAmanecer() {
   actualizarFondo();
 }
 
+/* ===== BARRA LATERAL MÓVIL Y PC ===== */
 function alternarBarraLateral() {
   const barra = document.getElementById("barraLateral");
   if (!barra) return;
@@ -203,6 +210,7 @@ function alternarBarraLateral() {
     barra.classList.toggle("barra-lateral--oculta");
   }
 }
+window.alternarBarraLateral = alternarBarraLateral;
 
 function cerrarMenuMovil() {
   if (window.innerWidth <= 768) {
@@ -210,7 +218,9 @@ function cerrarMenuMovil() {
     if (barra) barra.classList.remove("barra-lateral--abierta");
   }
 }
+window.cerrarMenuMovil = cerrarMenuMovil;
 
+/* ===== CATÁLOGO Y FILTROS ===== */
 function renderizarProductos(lista) {
   const cuadricula = document.getElementById("cuadriculaProductos");
   const contador = document.getElementById("contadorProductos");
@@ -225,24 +235,48 @@ function renderizarProductos(lista) {
   }
 
   lista.forEach((producto) => {
-    const idSeguro = typeof producto.id === "string" ? `'${producto.id}'` : producto.id;
     const estaAgotado = Boolean(producto.agotado);
 
-    cuadricula.innerHTML += `
-      <article class="tarjeta-producto ${estaAgotado ? "tarjeta-producto--agotado" : ""}">
-        <img src="${producto.imagen}" alt="${producto.nombre}" class="tarjeta-producto__imagen" onclick="abrirModalProducto(${idSeguro})">
-        <h3 class="tarjeta-producto__nombre" onclick="abrirModalProducto(${idSeguro})">${producto.nombre}</h3>
-        <p class="tarjeta-producto__descripcion">${producto.descripcion}</p>
-        <div class="tarjeta-producto__pie">
-          <span class="tarjeta-producto__precio">${formatearBs(producto.precio)}</span>
-          ${
-            estaAgotado
-              ? `<button type="button" class="boton boton--agotado" disabled>Agotado</button>`
-              : `<button type="button" class="boton" onclick="agregarAlCarrito(${idSeguro})">+ Agregar</button>`
-          }
-        </div>
-      </article>
-    `;
+    const article = document.createElement("article");
+    article.className = `tarjeta-producto ${estaAgotado ? "tarjeta-producto--agotado" : ""}`;
+
+    const img = document.createElement("img");
+    img.src = producto.imagen;
+    img.alt = producto.nombre;
+    img.className = "tarjeta-producto__imagen";
+    img.addEventListener("click", () => abrirModalProducto(producto.id));
+
+    const h3 = document.createElement("h3");
+    h3.className = "tarjeta-producto__nombre";
+    h3.textContent = producto.nombre;
+    h3.addEventListener("click", () => abrirModalProducto(producto.id));
+
+    const desc = document.createElement("p");
+    desc.className = "tarjeta-producto__descripcion";
+    desc.textContent = producto.descripcion;
+
+    const pie = document.createElement("div");
+    pie.className = "tarjeta-producto__pie";
+
+    const precio = document.createElement("span");
+    precio.className = "tarjeta-producto__precio";
+    precio.textContent = formatearBs(producto.precio);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    if (estaAgotado) {
+      btn.className = "boton boton--agotado";
+      btn.disabled = true;
+      btn.textContent = "Agotado";
+    } else {
+      btn.className = "boton";
+      btn.textContent = "+ Agregar";
+      btn.addEventListener("click", () => agregarAlCarrito(producto.id));
+    }
+
+    pie.append(precio, btn);
+    article.append(img, h3, desc, pie);
+    cuadricula.appendChild(article);
   });
 }
 
@@ -257,6 +291,7 @@ function filtrarCategoria(categoria, boton) {
   mostrarTienda();
   filtrarProductos();
 }
+window.filtrarCategoria = filtrarCategoria;
 
 function filtrarProductos() {
   const texto = (document.getElementById("entradaBusqueda")?.value || "").toLowerCase();
@@ -273,6 +308,7 @@ function filtrarProductos() {
 }
 window.filtrarProductos = filtrarProductos;
 
+/* ===== MODAL DE PRODUCTO ===== */
 function abrirModalProducto(id) {
   productoSeleccionado = productos.find((p) => String(p.id) === String(id));
   if (!productoSeleccionado) return;
@@ -295,10 +331,12 @@ function abrirModalProducto(id) {
 
   document.getElementById("modalProducto").classList.add("ventana--activa");
 }
+window.abrirModalProducto = abrirModalProducto;
 
 function cerrarModalProducto() {
   document.getElementById("modalProducto").classList.remove("ventana--activa");
 }
+window.cerrarModalProducto = cerrarModalProducto;
 
 function agregarDesdeModal() {
   if (productoSeleccionado && !productoSeleccionado.agotado) {
@@ -306,7 +344,9 @@ function agregarDesdeModal() {
     cerrarModalProducto();
   }
 }
+window.agregarDesdeModal = agregarDesdeModal;
 
+/* ===== CARRITO ===== */
 function agregarAlCarrito(id) {
   const producto = productos.find((p) => String(p.id) === String(id));
   if (!producto) return;
@@ -326,6 +366,7 @@ function agregarAlCarrito(id) {
   actualizarInterfazCarrito();
   document.getElementById("panelCarrito").classList.add("carrito--abierto");
 }
+window.agregarAlCarrito = agregarAlCarrito;
 
 function cambiarCantidadCarrito(indice, delta) {
   const item = carrito[indice];
@@ -337,11 +378,13 @@ function cambiarCantidadCarrito(indice, delta) {
   }
   actualizarInterfazCarrito();
 }
+window.cambiarCantidadCarrito = cambiarCantidadCarrito;
 
 function quitarDelCarrito(indice) {
   carrito.splice(indice, 1);
   actualizarInterfazCarrito();
 }
+window.quitarDelCarrito = quitarDelCarrito;
 
 function actualizarInterfazCarrito() {
   const contenedor = document.getElementById("elementosCarrito");
@@ -362,29 +405,55 @@ function actualizarInterfazCarrito() {
     total += subtotal;
     cantidadTotal += elemento.cantidad;
 
-    contenedor.innerHTML += `
-      <div class="carrito__elemento">
-        <div>
-          <div class="carrito__titulo-elemento">${elemento.nombre}</div>
-          <div class="carrito__precio-elemento">${formatearBs(subtotal)}</div>
-        </div>
-        <div class="carrito__controles">
-          <button type="button" class="boton" onclick="cambiarCantidadCarrito(${indice}, -1)">−</button>
-          <span>${elemento.cantidad}</span>
-          <button type="button" class="boton" onclick="cambiarCantidadCarrito(${indice}, 1)">+</button>
-          <button type="button" class="boton" onclick="quitarDelCarrito(${indice})">✕</button>
-        </div>
-      </div>
-    `;
+    const row = document.createElement("div");
+    row.className = "carrito__elemento";
+
+    const info = document.createElement("div");
+    const titulo = document.createElement("div");
+    titulo.className = "carrito__titulo-elemento";
+    titulo.textContent = elemento.nombre;
+    const precio = document.createElement("div");
+    precio.className = "carrito__precio-elemento";
+    precio.textContent = formatearBs(subtotal);
+    info.append(titulo, precio);
+
+    const controles = document.createElement("div");
+    controles.className = "carrito__controles";
+
+    const btnMenos = document.createElement("button");
+    btnMenos.type = "button";
+    btnMenos.className = "boton";
+    btnMenos.textContent = "−";
+    btnMenos.addEventListener("click", () => cambiarCantidadCarrito(indice, -1));
+
+    const cant = document.createElement("span");
+    cant.textContent = String(elemento.cantidad);
+
+    const btnMas = document.createElement("button");
+    btnMas.type = "button";
+    btnMas.className = "boton";
+    btnMas.textContent = "+";
+    btnMas.addEventListener("click", () => cambiarCantidadCarrito(indice, 1));
+
+    const btnQuitar = document.createElement("button");
+    btnQuitar.type = "button";
+    btnQuitar.className = "boton";
+    btnQuitar.textContent = "✕";
+    btnQuitar.addEventListener("click", () => quitarDelCarrito(indice));
+
+    controles.append(btnMenos, cant, btnMas, btnQuitar);
+    row.append(info, controles);
+    contenedor.appendChild(row);
   });
 
-  contador.textContent = cantidadTotal;
+  contador.textContent = String(cantidadTotal);
   totalElemento.textContent = formatearBs(total);
 }
 
 function alternarCarrito() {
   document.getElementById("panelCarrito").classList.toggle("carrito--abierto");
 }
+window.alternarCarrito = alternarCarrito;
 
 function enviarPedidoWhatsApp() {
   if (carrito.length === 0) {
@@ -405,21 +474,26 @@ function enviarPedidoWhatsApp() {
   const urlWhatsApp = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
   window.open(urlWhatsApp, "_blank", "noopener,noreferrer");
 }
+window.enviarPedidoWhatsApp = enviarPedidoWhatsApp;
 
+/* ===== MÚSICA Y MODAL ADMIN ===== */
 function alternarMusica() {
   reproduciendoMusica = !reproduciendoMusica;
   document.getElementById("vinilo")?.classList.toggle("reproductor__vinilo--reproduciendo", reproduciendoMusica);
   document.getElementById("ecualizador")?.classList.toggle("reproductor__ecualizador--activo", reproduciendoMusica);
 }
+window.alternarMusica = alternarMusica;
 
 function abrirModalAdmin() {
   document.getElementById("modalAdmin").classList.add("ventana--activa");
   renderizarListaAdmin();
 }
+window.abrirModalAdmin = abrirModalAdmin;
 
 function cerrarModalAdmin() {
   document.getElementById("modalAdmin").classList.remove("ventana--activa");
 }
+window.cerrarModalAdmin = cerrarModalAdmin;
 
 function configurarDropzoneAdmin() {
   const dropzone = document.getElementById("dropzoneImagen");
@@ -524,26 +598,43 @@ function renderizarListaAdmin() {
   const contenedor = document.getElementById("listaAdminProductos");
   if (!contenedor) return;
 
+  contenedor.innerHTML = "";
   if (productos.length === 0) {
     contenedor.innerHTML = "<p>No hay productos registrados.</p>";
     return;
   }
 
-  contenedor.innerHTML = productos
-    .map((p) => {
-      const idSeguro = typeof p.id === "string" ? `'${p.id}'` : p.id;
-      const estadoTexto = p.agotado ? "Marcar Disponible" : "Marcar Agotado";
-      return `
-        <div class="item-admin-producto">
-          <span>${p.nombre} ${p.agotado ? "<strong>[AGOTADO]</strong>" : ""}</span>
-          <div class="item-admin-producto__acciones">
-            <button type="button" class="boton" onclick="alternarAgotadoFirebase(${idSeguro})">${estadoTexto}</button>
-            <button type="button" class="boton boton--peligro" onclick="eliminarProductoFirebase(${idSeguro})">Eliminar</button>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
+  productos.forEach((p) => {
+    const row = document.createElement("div");
+    row.className = "item-admin-producto";
+
+    const label = document.createElement("span");
+    label.textContent = p.nombre;
+    if (p.agotado) {
+      const tag = document.createElement("strong");
+      tag.textContent = " [AGOTADO]";
+      label.appendChild(tag);
+    }
+
+    const acciones = document.createElement("div");
+    acciones.className = "item-admin-producto__acciones";
+
+    const btnEstado = document.createElement("button");
+    btnEstado.type = "button";
+    btnEstado.className = "boton";
+    btnEstado.textContent = p.agotado ? "Marcar Disponible" : "Marcar Agotado";
+    btnEstado.addEventListener("click", () => window.alternarAgotadoFirebase(p.id));
+
+    const btnEliminar = document.createElement("button");
+    btnEliminar.type = "button";
+    btnEliminar.className = "boton boton--peligro";
+    btnEliminar.textContent = "Eliminar";
+    btnEliminar.addEventListener("click", () => window.eliminarProductoFirebase(p.id));
+
+    acciones.append(btnEstado, btnEliminar);
+    row.append(label, acciones);
+    contenedor.appendChild(row);
+  });
 }
 window.renderizarListaAdmin = renderizarListaAdmin;
 
@@ -600,6 +691,7 @@ if (typeof window.eliminarProductoFirebase !== "function") {
   window.eliminarProductoFirebase = eliminarProductoLocal;
 }
 
+/* ===== ÁRBOL NAVIDEÑO CON ESFERAS DE FOTO ===== */
 const CLAVE_ESFERAS = "haruEsferasNavidad_v1";
 
 function obtenerEsferasSeguidores() {
@@ -667,12 +759,14 @@ function agregarEsferaSeguidor() {
     renderizarArbolSeguidores();
   });
 }
+window.agregarEsferaSeguidor = agregarEsferaSeguidor;
 
 function eliminarEsferaSeguidor(id) {
   const lista = obtenerEsferasSeguidores().filter((item) => item.id !== id);
   guardarEsferasSeguidores(lista);
   renderizarArbolSeguidores();
 }
+window.eliminarEsferaSeguidor = eliminarEsferaSeguidor;
 
 function renderizarArbolSeguidores() {
   const copa = document.getElementById("copaArbol");
@@ -681,7 +775,7 @@ function renderizarArbolSeguidores() {
   if (!copa || !listaEl) return;
 
   const lista = obtenerEsferasSeguidores();
-  if (totalEl) totalEl.textContent = lista.length;
+  if (totalEl) totalEl.textContent = String(lista.length);
 
   copa.innerHTML = "";
   lista.forEach((item) => {
@@ -733,6 +827,25 @@ function renderizarArbolSeguidores() {
   });
 }
 
+/* ===== RESPALDO DE EVENTOS Y BUSCADOR ===== */
+function asegurarEventosHaru() {
+  const btnCatalogo = document.querySelector(".inicio-synthwave__btn");
+  if (btnCatalogo && !btnCatalogo.dataset.haruBound) {
+    btnCatalogo.dataset.haruBound = "1";
+    btnCatalogo.addEventListener("click", (e) => {
+      e.preventDefault();
+      mostrarTienda();
+    });
+  }
+
+  const buscador = document.getElementById("entradaBusqueda");
+  if (buscador) {
+    buscador.setAttribute("autocomplete", "off");
+    if (buscador.value.includes("@")) buscador.value = "";
+  }
+}
+
+/* ===== LLUVIA DE NIEVE (ACTIVA FUERA DE #seccionInicio) ===== */
 (function iniciarNieveHaru() {
   const canvas = document.getElementById("canvasNieve");
   if (!canvas) return;
@@ -780,6 +893,7 @@ function renderizarArbolSeguidores() {
   requestAnimationFrame(animar);
 })();
 
+/* ===== ANIMACIÓN DE ESTRELLAS (PORTADA HARU STORE) ===== */
 let estrellasHaruIniciadas = false;
 
 function iniciarEstrellasHaru() {
@@ -876,5 +990,3 @@ function iniciarEstrellasHaru() {
 }
 
 renderizarProductos(productos);
-¿Al abrir Sources → script.js en la línea 619 ves exactamente renderizarArbolSeguidores o un código distinto al de arriba?   
-image_2a15c4.png
