@@ -20,6 +20,8 @@
     <span class="cargador__texto">Cargando Haru Store...</span>
   </div>
 
+  <canvas id="canvasNieve" aria-hidden="true" style="display: none;"></canvas>
+
   <div class="marco-ventana">
 
     <!-- Cabecera, marca y navegación con BEM -->
@@ -61,7 +63,6 @@
             🛒 Carrito (<span class="navegacion__contador" id="contadorCarrito">0</span>)
           </button>
           <button type="button" class="boton boton--admin" onclick="abrirModalAdmin()" title="Panel Admin">⚙️</button>
-          <!-- Botón hamburguesa -->
           <button
             type="button"
             class="navegacion__boton-menu"
@@ -76,8 +77,8 @@
     <!-- SECCIÓN DE INICIO SYNTHWAVE EN PANTALLA COMPLETA -->
     <section id="seccionInicio" class="inicio-synthwave inicio-synthwave--pantalla-completa">
       <div class="inicio-synthwave__escenario" id="escenarioAmanecer">
-        <img src="img/fondo-synthwave.avif" alt="Paisaje retro Haru Store" class="inicio-synthwave__imagen">
         <div class="inicio-synthwave__cielo" id="cieloAmanecer"></div>
+        <img src="img/fondo-synthwave.avif" alt="Paisaje retro Haru Store" class="inicio-synthwave__imagen">
         <canvas id="canvasEstrellas" aria-hidden="true"></canvas>
 
         <div class="inicio-synthwave__contenido">
@@ -88,7 +89,6 @@
         </div>
       </div>
 
-      <!-- Barra deslizante para cambiar fondo de negro a amanecer morado -->
       <div class="inicio-synthwave__barra-control">
         <span class="inicio-synthwave__marca-tiempo">🌑 Noche</span>
         <input
@@ -107,7 +107,6 @@
     <!-- Diseño principal: Barra lateral + Sección principal -->
     <div class="diseno-tienda" id="vistaTienda" style="display: none;">
 
-      <!-- Barra lateral desplegable -->
       <aside class="barra-lateral" id="barraLateral">
         <div class="barra-lateral__encabezado-movil">
           <span>~ Menú Haru ~</span>
@@ -134,6 +133,7 @@
             <button type="button" class="categorias__boton" onclick="filtrarCategoria('llaveros', this); cerrarMenuMovil();">Llaveros</button>
             <button type="button" class="categorias__boton" onclick="filtrarCategoria('combos', this); cerrarMenuMovil();">Combos</button>
             <button type="button" class="categorias__boton" onclick="filtrarCategoria('liquidacion', this); cerrarMenuMovil();">Liquidación</button>
+            <button type="button" class="categorias__boton" onclick="mostrarArbolNavidad(); cerrarMenuMovil();">🎄 Árbol Navideño</button>
           </div>
         </nav>
 
@@ -172,7 +172,6 @@
         </section>
       </aside>
 
-      <!-- Sección principal -->
       <main class="seccion-principal">
 
         <section class="portada">
@@ -204,6 +203,53 @@
 
       </main>
     </div>
+
+    <!-- APARTADO ÁRBOL NAVIDEÑO DE SEGUIDORES -->
+    <section class="arbol-navidad" id="vistaArbolNavidad" style="display: none;">
+      <div class="arbol-navidad__cabecera">
+        <div>
+          <h2 class="arbol-navidad__titulo">🎄 Árbol Navideño de Haru Store</h2>
+          <p class="arbol-navidad__subtitulo">Esferas con los nombres de nuestros seguidores y amigos</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="boton" onclick="mostrarTienda()">← Volver al catálogo</button>
+          <button type="button" class="boton" onclick="mostrarInicio()">🏠 Inicio</button>
+        </div>
+      </div>
+
+      <div class="arbol-navidad__rejilla">
+        <div class="arbol-navidad__escena">
+          <div class="arbol-navidad__estrella-logo" title="Haru Store">
+            <img
+              src="https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=200&auto=format&fit=crop"
+              alt="Logo Haru Store en la estrella"
+            >
+          </div>
+          <div class="arbol-navidad__copa" id="copaArbol"></div>
+          <div class="arbol-navidad__tronco"></div>
+        </div>
+
+        <div class="bloque-lateral arbol-navidad__panel">
+          <h3 class="bloque-lateral__titulo">Agregar esfera de seguidor</h3>
+          <input type="text" id="nombreSeguidor" class="formulario-admin__entrada" placeholder="Nombre o @usuario">
+          <select id="colorEsfera" class="formulario-admin__entrada">
+            <option value="#55FF77">Verde Haru</option>
+            <option value="#ff4d8d">Rosa neón</option>
+            <option value="#7df9ff">Cian retro</option>
+            <option value="#ffd166">Dorado</option>
+            <option value="#c084fc">Morado</option>
+          </select>
+          <button type="button" class="boton boton--ancho-completo" onclick="agregarEsferaSeguidor()">
+            Colgar esfera
+          </button>
+
+          <h3 class="bloque-lateral__titulo" style="margin-top: 14px;">
+            Seguidores en el árbol (<span id="totalEsferasArbol">0</span>)
+          </h3>
+          <div id="listaEsferasSeguidores" class="arbol-navidad__lista"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- Carrito lateral -->
     <aside class="carrito" id="panelCarrito" aria-label="Carrito de compras">
@@ -273,7 +319,6 @@
           <option value="liquidacion">Liquidación</option>
         </select>
 
-        <!-- Zona para arrastrar o cargar imagen desde el dispositivo -->
         <div id="dropzoneImagen" class="dropzone-imagen" tabindex="0">
           <input type="file" id="prodImagenArchivo" accept="image/*" hidden>
           <p id="dropzoneTexto" class="dropzone-imagen__texto">📁 Arrastra la imagen aquí desde tu PC o haz clic para elegir</p>
@@ -286,7 +331,6 @@
           Guardar Producto
         </button>
 
-        <!-- Gestión de productos existentes (Agotado / Eliminar) -->
         <h3 class="bloque-lateral__titulo" style="margin-top: 16px;">Administrar productos</h3>
         <div id="listaAdminProductos" class="lista-admin-productos"></div>
 
