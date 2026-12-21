@@ -51,6 +51,7 @@
             id="entradaBusqueda"
             class="buscador__entrada"
             placeholder="Buscar ositos..."
+            autocomplete="off"
             oninput="filtrarProductos()"
           >
         </div>
@@ -115,7 +116,7 @@
 
         <section class="bloque-lateral tarjeta-perfil">
           <div class="tarjeta-perfil__avatar">
-            <img src="https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=200&auto=format&fit=crop" alt="Avatar de Haru" class="tarjeta-perfil__imagen">
+            <img src="img/estrella-haru.png" alt="Avatar de Haru" class="tarjeta-perfil__imagen">
           </div>
           <div class="tarjeta-perfil__info">
             <h2 class="tarjeta-perfil__nombre">~あ[ Haru ]</h2>
@@ -133,7 +134,7 @@
             <button type="button" class="categorias__boton" onclick="filtrarCategoria('llaveros', this); cerrarMenuMovil();">Llaveros</button>
             <button type="button" class="categorias__boton" onclick="filtrarCategoria('combos', this); cerrarMenuMovil();">Combos</button>
             <button type="button" class="categorias__boton" onclick="filtrarCategoria('liquidacion', this); cerrarMenuMovil();">Liquidación</button>
-            <button type="button" class="categorias__boton" onclick="mostrarArbolNavidad(); cerrarMenuMovil();">🎄 Árbol Navideño</button>
+            <button type="button" class="categorias__boton" onclick="mostrarArbolNavidad(); cerrarMenuMovil();">🎄 Árbol Navideño 3D</button>
           </div>
         </nav>
 
@@ -204,12 +205,12 @@
       </main>
     </div>
 
-    <!-- APARTADO ÁRBOL NAVIDEÑO CON ESFERAS DE FOTO -->
+    <!-- APARTADO ÁRBOL NAVIDEÑO 3D CON REGALOS OCULTOS -->
     <section class="arbol-navidad" id="vistaArbolNavidad" style="display: none;">
       <div class="arbol-navidad__cabecera">
         <div>
-          <h2 class="arbol-navidad__titulo">🎄 Árbol Navideño de Haru Store</h2>
-          <p class="arbol-navidad__subtitulo">Esferas con las fotos de nuestros seguidores y amigos</p>
+          <h2 class="arbol-navidad__titulo">🎄 Árbol Navideño 3D de Haru Store</h2>
+          <p class="arbol-navidad__subtitulo">Deja un regalo con nombre y foto; solo se revela al abrirlo y no se puede borrar.</p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="button" class="boton" onclick="mostrarTienda()">← Volver al catálogo</button>
@@ -217,38 +218,35 @@
         </div>
       </div>
 
-      <div class="arbol-navidad__rejilla">
-        <div class="arbol-navidad__escena">
-          <div class="arbol-navidad__estrella-logo" title="Haru Store">
-            <img
-              src="https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=200&auto=format&fit=crop"
-              alt="Logo Haru Store en la estrella"
-            >
+      <div class="arbol-navidad__layout">
+        <div class="arbol-navidad__escenario-3d">
+          <div id="escenaArbol3D" class="arbol-3d__canvas" aria-label="Árbol navideño 3D interactivo"></div>
+          <div class="arbol-3d__ayuda">
+            Arrastra para girar · Rueda para zoom · Haz clic en un regalo para abrirlo
           </div>
-          <div class="arbol-navidad__copa" id="copaArbol"></div>
-          <div class="arbol-navidad__tronco"></div>
         </div>
 
-        <div class="bloque-lateral arbol-navidad__panel">
-          <h3 class="bloque-lateral__titulo">Agregar esfera con foto</h3>
-          <input type="text" id="nombreSeguidor" class="formulario-admin__entrada" placeholder="Nombre o @usuario (tooltip)">
-          <input type="file" id="fotoSeguidorArchivo" accept="image/*" class="formulario-admin__entrada">
-          <select id="colorEsfera" class="formulario-admin__entrada">
-            <option value="#55FF77">Verde Haru</option>
-            <option value="#ff4d8d">Rosa neón</option>
-            <option value="#7df9ff">Cian retro</option>
-            <option value="#ffd166">Dorado</option>
-            <option value="#c084fc">Morado</option>
+        <aside class="bloque-lateral arbol-navidad__panel">
+          <h3 class="bloque-lateral__titulo">Dejar un regalo en el árbol</h3>
+          <input type="text" id="nombreRegalo" maxlength="40" autocomplete="off" class="formulario-admin__entrada" placeholder="Tu nombre o apodo">
+          <input type="text" id="mensajeRegalo" maxlength="90" autocomplete="off" class="formulario-admin__entrada" placeholder="Dedicatoria (opcional)">
+          <input type="file" id="fotoRegaloArchivo" accept="image/*" class="formulario-admin__entrada">
+          <select id="colorRegalo" class="formulario-admin__entrada">
+            <option value="#7c5dfa">Lila / Morado Haru</option>
+            <option value="#252830">Carbón / Negro</option>
+            <option value="#f4f1ea">Crema con puntos</option>
+            <option value="#55FF77">Verde neón</option>
+            <option value="#ff4d8d">Rosa retro</option>
           </select>
-          <button type="button" class="boton boton--ancho-completo" onclick="agregarEsferaSeguidor()">
-            Colgar esfera con foto
+          <button type="button" id="btnDejarRegalo" class="boton boton--ancho-completo">
+            Dejar regalo en el árbol
           </button>
 
           <h3 class="bloque-lateral__titulo" style="margin-top: 14px;">
-            Seguidores en el árbol (<span id="totalEsferasArbol">0</span>)
+            Regalos en el árbol (<span id="totalRegalosArbol">0</span>)
           </h3>
-          <div id="listaEsferasSeguidores" class="arbol-navidad__lista"></div>
-        </div>
+          <div id="listaRegalosArbol" class="arbol-navidad__lista"></div>
+        </aside>
       </div>
     </section>
 
@@ -270,6 +268,20 @@
       </div>
     </aside>
 
+  </div>
+
+  <!-- Ventana modal para abrir un regalo (solo lectura, sin borrar) -->
+  <div class="ventana" id="modalRegalo" role="dialog" aria-modal="true">
+    <div class="ventana__caja ventana__caja--terminal">
+      <div class="ventana__encabezado">
+        <h2 class="ventana__titulo" id="tituloModalRegalo">Regalo</h2>
+        <button type="button" id="cerrarModalRegalo" class="ventana__cerrar" aria-label="Cerrar regalo">✕</button>
+      </div>
+      <div class="ventana__detalles">
+        <p id="mensajeModalRegalo" class="ventana__descripcion"></p>
+        <img id="imagenModalRegalo" alt="Foto del regalo" style="max-width:100%;border-radius:12px;display:block;">
+      </div>
+    </div>
   </div>
 
   <!-- Ventana modal de detalle de producto -->
@@ -343,6 +355,7 @@
   </div>
 
   <script src="script.js"></script>
+  <script type="module" src="js/arbol-3d.js"></script>
 
   <!-- Integración de Firebase (Auth y Firestore) en español -->
   <script type="module">
