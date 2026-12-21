@@ -205,51 +205,56 @@
       </main>
     </div>
 
-    <!-- APARTADO ÁRBOL NAVIDEÑO 3D CON REGALOS OCULTOS -->
-    <section class="arbol-navidad" id="vistaArbolNavidad" style="display: none;">
-      <div class="arbol-navidad__cabecera">
-        <div>
-          <h2 class="arbol-navidad__titulo">🎄 Árbol Navideño 3D de Haru Store</h2>
-          <p class="arbol-navidad__subtitulo">Deja un regalo con nombre y foto; solo se revela al abrirlo y no se puede borrar.</p>
-        </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="boton" onclick="mostrarTienda()">← Volver al catálogo</button>
-          <button type="button" class="boton" onclick="mostrarInicio()">🏠 Inicio</button>
-        </div>
+    <!-- APARTADO ÁRBOL NAVIDEÑO 3D PANTALLA COMPLETA -->
+<section class="arbol-navidad arbol-navidad--fullscreen" id="vistaArbolNavidad" style="display: none;">
+  <div class="arbol-navidad__cabecera">
+    <div>
+      <h2 class="arbol-navidad__titulo">🎄 Árbol Navideño 3D de Haru Store</h2>
+      <p class="arbol-navidad__subtitulo">La foto queda oculta hasta abrir el regalo. Gira y haz zoom en el árbol.</p>
+    </div>
+    <div class="arbol-navidad__acciones">
+      <button type="button" class="boton" id="btnToggleMenuRegalo">🎁 Agregar regalo</button>
+      <button type="button" class="boton" onclick="mostrarTienda()">← Volver al catálogo</button>
+      <button type="button" class="boton" onclick="mostrarInicio()">🏠 Inicio</button>
+    </div>
+  </div>
+
+  <div class="arbol-3d__escenario-full">
+    <div id="escenaArbol3D" class="arbol-3d__canvas" aria-label="Árbol navideño 3D interactivo"></div>
+    <div class="arbol-3d__ayuda">
+      Arrastra para girar · Rueda para zoom · Clic en un regalo para abrirlo
+    </div>
+
+    <!-- Menú desplegable de regalos (oculto por defecto para dar toda la pantalla al árbol) -->
+    <aside id="drawerRegalos" class="arbol-3d__drawer" aria-label="Menú de regalos">
+      <div class="arbol-3d__drawer-cabecera">
+        <h3>Regalos (<span id="totalRegalosArbol">0</span>)</h3>
+        <button type="button" class="boton" id="btnCerrarDrawerRegalo">✕</button>
       </div>
 
-      <div class="arbol-navidad__layout">
-        <div class="arbol-navidad__escenario-3d">
-          <div id="escenaArbol3D" class="arbol-3d__canvas" aria-label="Árbol navideño 3D interactivo"></div>
-          <div class="arbol-3d__ayuda">
-            Arrastra para girar · Rueda para zoom · Haz clic en un regalo para abrirlo
-          </div>
-        </div>
-
-        <aside class="bloque-lateral arbol-navidad__panel">
-          <h3 class="bloque-lateral__titulo">Dejar un regalo en el árbol</h3>
+      <details class="arbol-3d__acordeon" open>
+        <summary>➕ Nuevo regalo</summary>
+        <div class="arbol-3d__form">
           <input type="text" id="nombreRegalo" maxlength="40" autocomplete="off" class="formulario-admin__entrada" placeholder="Tu nombre o apodo">
           <input type="text" id="mensajeRegalo" maxlength="90" autocomplete="off" class="formulario-admin__entrada" placeholder="Dedicatoria (opcional)">
           <input type="file" id="fotoRegaloArchivo" accept="image/*" class="formulario-admin__entrada">
           <select id="colorRegalo" class="formulario-admin__entrada">
-            <option value="#7c5dfa">Lila / Morado Haru</option>
-            <option value="#252830">Carbón / Negro</option>
-            <option value="#f4f1ea">Crema con puntos</option>
-            <option value="#55FF77">Verde neón</option>
+            <option value="#55FF77">Verde Haru</option>
             <option value="#ff4d8d">Rosa retro</option>
+            <option value="#7df9ff">Cian pixel</option>
+            <option value="#ffd166">Dorado</option>
+            <option value="#7c5dfa">Morado</option>
           </select>
           <button type="button" id="btnDejarRegalo" class="boton boton--ancho-completo">
             Dejar regalo en el árbol
           </button>
+        </div>
+      </details>
 
-          <h3 class="bloque-lateral__titulo" style="margin-top: 14px;">
-            Regalos en el árbol (<span id="totalRegalosArbol">0</span>)
-          </h3>
-          <div id="listaRegalosArbol" class="arbol-navidad__lista"></div>
-        </aside>
-      </div>
-    </section>
-
+      <div id="listaRegalosArbol" class="arbol-navidad__lista"></div>
+    </aside>
+  </div>
+</section>
     <!-- Carrito lateral -->
     <aside class="carrito" id="panelCarrito" aria-label="Carrito de compras">
       <div class="carrito__encabezado">
