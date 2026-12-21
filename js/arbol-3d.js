@@ -2,13 +2,14 @@ import * as THREE from "https://esm.sh/three@0.169.0";
 import { OrbitControls } from "https://esm.sh/three@0.169.0/examples/jsm/controls/OrbitControls.js";
 
 const CLAVE_REGALOS = "haruRegalos3D_v1";
-const RESPaldo_FOTO =
+const RESPALDO_FOTO =
   "https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=200&auto=format&fit=crop";
 
 let escena, camara, renderizador, controles, raycaster, puntero;
 let grupoRegalos, lucesParpadeantes = [];
 let regalos = [];
 let inicializado = false;
+let escalaPixel = 0.42;
 
 function cargarRegalos() {
   try {
@@ -16,16 +17,7 @@ function cargarRegalos() {
     if (Array.isArray(data)) return data;
   } catch (_) {}
 
-  const iniciales = [
-    {
-      id: 1,
-      nombre: "Haru Store",
-      mensaje: "¡Gracias por pasar por la tienda!",
-      foto: RESPaldo_FOTO,
-      color: "#7c5dfa",
-      abierto: false
-    }
-  ];
+  const iniciales = [];
   guardarRegalos(iniciales);
   return iniciales;
 }
@@ -40,7 +32,7 @@ function guardarRegalos(lista) {
 
 function comprimirFoto(archivo, cb) {
   if (!archivo || !archivo.type.startsWith("image/")) {
-    cb(RESPaldo_FOTO);
+    cb(RESPALDO_FOTO);
     return;
   }
   const lector = new FileReader();
@@ -56,13 +48,13 @@ function comprimirFoto(archivo, cb) {
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       cb(canvas.toDataURL("image/webp", 0.78));
     };
-    img.onerror = () => cb(RESPaldo_FOTO);
+    img.onerror = () => cb(RESPALDO_FOTO);
     img.src = ev.target.result;
   };
   lector.readAsDataURL(archivo);
 }
 
-function crearEstrellaForma(radioExterno = 0.42, radioInterno = 0.19) {
+function crearEstrellaForma(radioExterno = 0.46, radioInterno = 0.2) {
   const forma = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
     const r = i % 2 === 0 ? radioExterno : radioInterno;
@@ -76,6 +68,22 @@ function crearEstrellaForma(radioExterno = 0.42, radioInterno = 0.19) {
   return forma;
 }
 
+function ajustarTamanoPixel(contenedor) {
+  if (!renderizador || !camara || !contenedor) return;
+  const w = Math.max(1, contenedor.clientWidth || 700);
+  const h = Math.max(1, contenedor.clientHeight || 500);
+  camara.aspect = w / h;
+  camara.updateProjectionMatrix();
+  renderizador.setSize(
+    Math.max(1, Math.floor(w * escalaPixel)),
+    Math.max(1, Math.floor(h * escalaPixel)),
+    false
+  );
+  renderizador.domElement.style.width = "100%";
+  renderizador.domElement.style.height = "100%";
+  renderizador.domElement.style.imageRendering = "pixelated";
+}
+
 function construirEscena() {
   const contenedor = document.getElementById("escenaArbol3D");
   if (!contenedor || inicializado) return;
@@ -86,114 +94,133 @@ function construirEscena() {
   const w = contenedor.clientWidth || 700;
   const h = contenedor.clientHeight || 500;
   camara = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-  camara.position.set(0, 4.2, 9.2);
+  camara.position.set(0, 4.4, 9.6);
 
-  renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderizador.setSize(w, h);
-  renderizador.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderizador = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+  renderizador.setPixelRatio(1);
   renderizador.shadowMap.enabled = true;
   contenedor.innerHTML = "";
   contenedor.appendChild(renderizador.domElement);
+  ajustarTamanoPixel(contenedor);
 
   controles = new OrbitControls(camara, renderizador.domElement);
   controles.enableDamping = true;
-  controles.target.set(0, 1.5, 0);
+  controles.target.set(0, 1.7, 0);
   controles.minDistance = 5;
   controles.maxDistance = 16;
   controles.maxPolarAngle = Math.PI * 0.48;
 
-  escena.add(new THREE.AmbientLight(0xffffff, 1.1));
-  const dirLight = new THREE.DirectionalLight(0xfff4dc, 1.6);
+  // Iluminación con acento verde Haru + cálido
+  escena.add(new THREE.AmbientLight(0xdfffe8, 1.05));
+  const dirLight = new THREE.DirectionalLight(0xfff4dc, 1.55);
   dirLight.position.set(5, 9, 6);
   dirLight.castShadow = true;
   escena.add(dirLight);
 
+  // Base circular escalonada + tapete rojo pixelado
   const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(4.2, 4.35, 0.35, 48),
-    new THREE.MeshStandardMaterial({ color: 0xeae4d7, roughness: 0.85 })
+    new THREE.CylinderGeometry(4.25, 4.4, 0.36, 16),
+    new THREE.MeshStandardMaterial({ color: 0x26332c, roughness: 0.9, flatShading: true })
   );
   base.position.y = -0.18;
   base.receiveShadow = true;
   escena.add(base);
 
   const tapete = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.55, 3.55, 0.05, 48),
-    new THREE.MeshStandardMaterial({ color: 0xa91d2a, roughness: 0.9 })
+    new THREE.CylinderGeometry(3.6, 3.6, 0.06, 16),
+    new THREE.MeshStandardMaterial({ color: 0x8f1d2c, roughness: 0.9, flatShading: true })
   );
   tapete.position.y = 0.02;
   tapete.receiveShadow = true;
   escena.add(tapete);
 
-  const matCopa = new THREE.MeshStandardMaterial({
-    color: 0xb5a6e8,
-    roughness: 0.35,
-    metalness: 0.05
-  });
-  const niveles = [
-    { rTop: 2.35, rBot: 2.95, h: 0.95, y: 0.55 },
-    { rTop: 1.85, rBot: 2.4, h: 0.9, y: 1.4 },
-    { rTop: 1.35, rBot: 1.88, h: 0.85, y: 2.2 },
-    { rTop: 0.88, rBot: 1.38, h: 0.8, y: 2.95 },
-    { rTop: 0.35, rBot: 0.9, h: 0.75, y: 3.65 }
+  // Tronco de pino en vóxeles
+  const tronco = new THREE.Mesh(
+    new THREE.BoxGeometry(0.95, 0.85, 0.95),
+    new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9, flatShading: true })
+  );
+  tronco.position.y = 0.42;
+  tronco.castShadow = true;
+  escena.add(tronco);
+
+  // Pino verde escalonado tipo pixel art 3D (conos facetados + bloques de borde)
+  const tonosPino = [0x1f6f43, 0x27834e, 0x2f9659, 0x39ab66, 0x55ff77];
+  const capasPino = [
+    { rTop: 1.55, rBot: 2.95, h: 1.25, y: 1.25, color: tonosPino[0] },
+    { rTop: 1.25, rBot: 2.45, h: 1.15, y: 2.05, color: tonosPino[1] },
+    { rTop: 0.95, rBot: 1.95, h: 1.05, y: 2.8, color: tonosPino[2] },
+    { rTop: 0.62, rBot: 1.45, h: 0.95, y: 3.48, color: tonosPino[3] },
+    { rTop: 0.14, rBot: 0.95, h: 0.88, y: 4.12, color: tonosPino[4] }
   ];
-  niveles.forEach((n) => {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(n.rTop, n.rBot, n.h, 36), matCopa);
-    mesh.position.y = n.y;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    escena.add(mesh);
+
+  capasPino.forEach((capa) => {
+    const cono = new THREE.Mesh(
+      new THREE.ConeGeometry(capa.rBot, capa.h, 8, 1),
+      new THREE.MeshStandardMaterial({
+        color: capa.color,
+        roughness: 0.72,
+        metalness: 0.05,
+        flatShading: true
+      })
+    );
+    cono.position.y = capa.y;
+    cono.castShadow = true;
+    cono.receiveShadow = true;
+    escena.add(cono);
   });
 
+  // Estrella dorada en la punta
   const estrellaGeo = new THREE.ExtrudeGeometry(crearEstrellaForma(), {
-    depth: 0.14,
-    bevelEnabled: true,
-    bevelSize: 0.03,
-    bevelThickness: 0.03
+    depth: 0.16,
+    bevelEnabled: false
   });
   const estrella = new THREE.Mesh(
     estrellaGeo,
     new THREE.MeshStandardMaterial({
-      color: 0xd4af37,
-      emissive: 0x5c4308,
-      metalness: 0.6,
-      roughness: 0.25
+      color: 0xffd166,
+      emissive: 0x6b4e08,
+      metalness: 0.35,
+      roughness: 0.35,
+      flatShading: true
     })
   );
-  estrella.position.set(0, 4.42, -0.07);
+  estrella.position.set(0, 4.92, -0.08);
   escena.add(estrella);
 
+  // Guirnalda y luces navideñas parpadeantes en espiral
   const coloresLuces = [0x55ff77, 0xff4d8d, 0x7df9ff, 0xffd166, 0xff595e, 0xffffff];
   const puntosCurva = [];
-  for (let i = 0; i <= 70; i++) {
-    const t = i / 70;
-    const y = 0.35 + t * 3.55;
-    const radio = 3.02 * (1 - t * 0.78);
-    const ang = t * Math.PI * 7.5;
+  for (let i = 0; i <= 64; i++) {
+    const t = i / 64;
+    const y = 0.85 + t * 3.45;
+    const radio = 2.65 * (1 - t * 0.78);
+    const ang = t * Math.PI * 7;
     puntosCurva.push(new THREE.Vector3(Math.cos(ang) * radio, y, Math.sin(ang) * radio));
   }
   const curva = new THREE.CatmullRomCurve3(puntosCurva);
   const cable = new THREE.Mesh(
-    new THREE.TubeGeometry(curva, 120, 0.025, 8, false),
-    new THREE.MeshStandardMaterial({ color: 0x1c212b, roughness: 0.7 })
+    new THREE.TubeGeometry(curva, 64, 0.03, 5, false),
+    new THREE.MeshStandardMaterial({ color: 0x16221b, roughness: 0.8, flatShading: true })
   );
   escena.add(cable);
 
   lucesParpadeantes = [];
-  for (let i = 0; i < 42; i++) {
-    const pt = curva.getPoint(i / 42);
+  for (let i = 0; i < 36; i++) {
+    const pt = curva.getPoint(i / 36);
     const colorHex = coloresLuces[i % coloresLuces.length];
     const foco = new THREE.Mesh(
-      new THREE.SphereGeometry(0.11, 14, 14),
+      new THREE.BoxGeometry(0.18, 0.18, 0.18),
       new THREE.MeshStandardMaterial({
         color: colorHex,
         emissive: colorHex,
-        emissiveIntensity: 1.2,
-        roughness: 0.2
+        emissiveIntensity: 1.4,
+        roughness: 0.25,
+        flatShading: true
       })
     );
     foco.position.copy(pt);
     escena.add(foco);
-    lucesParpadeantes.push({ mesh: foco, fase: i * 0.55 });
+    lucesParpadeantes.push({ mesh: foco, fase: i * 0.6 });
   }
 
   grupoRegalos = new THREE.Group();
@@ -215,12 +242,7 @@ function construirEscena() {
     }
   });
 
-  window.addEventListener("resize", () => {
-    if (!contenedor.clientWidth) return;
-    camara.aspect = contenedor.clientWidth / contenedor.clientHeight;
-    camara.updateProjectionMatrix();
-    renderizador.setSize(contenedor.clientWidth, contenedor.clientHeight);
-  });
+  window.addEventListener("resize", () => ajustarTamanoPixel(contenedor));
 
   regalos = cargarRegalos();
   sincronizarRegalos3D();
@@ -230,11 +252,11 @@ function construirEscena() {
   function animar() {
     requestAnimationFrame(animar);
     const t = reloj.getElapsedTime();
-    estrella.rotation.y = Math.sin(t * 0.8) * 0.25;
+    estrella.rotation.y = Math.sin(t * 0.9) * 0.35;
 
     lucesParpadeantes.forEach(({ mesh, fase }) => {
-      const pulso = 0.55 + 0.55 * Math.sin(t * 3.2 + fase);
-      mesh.material.emissiveIntensity = pulso * 1.8;
+      const pulso = 0.5 + 0.5 * Math.sin(t * 3.4 + fase);
+      mesh.material.emissiveIntensity = 0.5 + pulso * 1.8;
     });
 
     controles.update();
@@ -251,30 +273,35 @@ function sincronizarRegalos3D() {
 
   regalos.forEach((reg, idx) => {
     const caja = new THREE.Group();
-    const tam = reg.abierto ? 0.62 : 0.72;
+    const tam = reg.abierto ? 0.64 : 0.76;
 
     const cuerpo = new THREE.Mesh(
       new THREE.BoxGeometry(tam, tam * 0.85, tam),
-      new THREE.MeshStandardMaterial({ color: reg.color || "#7c5dfa", roughness: 0.45 })
+      new THREE.MeshStandardMaterial({
+        color: reg.color || "#7c5dfa",
+        roughness: 0.65,
+        flatShading: true
+      })
     );
     cuerpo.position.y = (tam * 0.85) / 2;
     cuerpo.castShadow = true;
 
     const cintaMat = new THREE.MeshStandardMaterial({
-      color: reg.abierto ? 0x55ff77 : 0xd4af37,
-      metalness: 0.4,
-      roughness: 0.3
+      color: reg.abierto ? 0x55ff77 : 0xffd166,
+      metalness: 0.25,
+      roughness: 0.4,
+      flatShading: true
     });
-    const cinta1 = new THREE.Mesh(new THREE.BoxGeometry(tam + 0.03, tam * 0.87, 0.12), cintaMat);
+    const cinta1 = new THREE.Mesh(new THREE.BoxGeometry(tam + 0.04, tam * 0.88, 0.14), cintaMat);
     cinta1.position.y = cuerpo.position.y;
-    const cinta2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, tam * 0.87, tam + 0.03), cintaMat);
+    const cinta2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, tam * 0.88, tam + 0.04), cintaMat);
     cinta2.position.y = cuerpo.position.y;
 
     caja.add(cuerpo, cinta1, cinta2);
 
     const ang = idx * 1.15 + 0.4;
     const radio = 2.95 + (idx % 2) * 0.55;
-    caja.position.set(Math.cos(ang) * radio, 0.04, Math.sin(ang) * radio);
+    caja.position.set(Math.cos(ang) * radio, 0.05, Math.sin(ang) * radio);
     caja.rotation.y = -ang;
     caja.userData.regaloId = reg.id;
 
@@ -294,7 +321,7 @@ function abrirRegalo(id) {
   document.getElementById("tituloModalRegalo").textContent = `Regalo de ${reg.nombre}`;
   document.getElementById("mensajeModalRegalo").textContent =
     reg.mensaje || "¡Feliz Navidad en Haru Store!";
-  document.getElementById("imagenModalRegalo").src = reg.foto || RESPaldo_FOTO;
+  document.getElementById("imagenModalRegalo").src = reg.foto || RESPALDO_FOTO;
   document.getElementById("modalRegalo").classList.add("ventana--activa");
 }
 
